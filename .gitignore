@@ -1,0 +1,27 @@
+# Dependências
+node_modules
+
+# Caches e builds
+.turbo
+.angular
+dist
+
+# Execuções e sessões gravadas pelo backend (as sessões contêm cookies de login)
+backend/data
+
+# Ambiente e logs
+.env
+.env.*
+!.env.example
+*.log
+npm-debug.log*
+
+# Editor e sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+
+# Configuração local do Claude Code
+.claude/settings.local.json

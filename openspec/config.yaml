@@ -1,0 +1,21 @@
+schema: spec-driven
+
+context: |
+  Projeto Sondagem: mede performance de páginas web e detecta vazamentos de memória.
+  Fonte original dos requisitos: openspec/Sondagem — documentação de construção.md.
+  Escreva todos os artefatos e as mensagens voltadas ao usuário em português do Brasil.
+  A construção é dividida em seis changes, implementadas e arquivadas UMA POR VEZ, nesta ordem:
+  fase-1-fundacao-monorepo-api, fase-2-vazamento-e-login, fase-3-frontend-angular,
+  fase-4-cancelamento-sessao-comparacao, fase-5-home-broker-observacao, fase-6-home-broker-interacao.
+  Não comece uma fase antes de a anterior estar com todas as tarefas concluídas.
+  A raiz do repositório é a raiz do monorepo (pastas backend/ e frontend/ ficam direto nela).
+  Rode `npm install` sempre na raiz do repositório, nunca dentro de backend/ ou frontend/.
+  O sistema só observa páginas: nunca envia ordens, transferências, cadastros ou qualquer escrita,
+  e nunca grava conteúdo da página (saldo, posições, CPF, textos) em resultados, logs ou arquivos.
+
+operations:
+  apply:
+    guidance:
+      - Siga o design.md da fase ao pé da letra; nomes de arquivos, campos JSON e mensagens de erro são contratos.
+      - Faça uma tarefa por vez e rode a verificação descrita na própria tarefa antes de marcá-la como concluída.
+      - Se uma verificação falhar, corrija antes de seguir; não pule tarefas nem altere arquivos de fases futuras.
