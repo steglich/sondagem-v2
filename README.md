@@ -13,7 +13,7 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 ## Situação do projeto
 
-O projeto está em **fase de planejamento**: ainda não há código. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
+A **fase 1 está implementada**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta) e o teste de carregamento (`load`). Ainda não há interface; a API é usada por HTTP (veja [Como usar](#como-usar)). As fases 2 a 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
 
 | Fase | Change | O que entrega |
 | --- | --- | --- |
@@ -43,7 +43,7 @@ sondagem/
 
 | Ferramenta | Para quê | Versão |
 | --- | --- | --- |
-| Node.js e npm | Rodar o backend e o build do Angular | 20 LTS ou 22 LTS |
+| Node.js e npm | Rodar o backend e o build do Angular | 20 ou superior |
 | Angular CLI | Criar e servir o frontend | 18 |
 | Playwright | Controlar o Chromium nos testes | 1.47 ou superior |
 
@@ -53,7 +53,9 @@ Tenha uma conta de teste para cada sistema que exija login. **Não use contas pe
 
 ## Como usar
 
-Os comandos abaixo passam a valer conforme as fases forem implementadas (fase 1 em diante). Rode sempre na raiz do repositório.
+Rode sempre na raiz do repositório.
+
+### Instalação
 
 ```bash
 npm install
@@ -63,18 +65,51 @@ npm install
 npx playwright install --with-deps chromium
 ```
 
-```bash
-npm run dev
-```
+O segundo comando baixa o Chromium do Playwright e instala as bibliotecas do sistema (no Linux, pede senha de administrador). Se as bibliotecas já estiverem instaladas, `npx playwright install chromium` basta.
+
+Rode o `npm install` sempre na raiz; rodá-lo dentro de `backend/` ou `frontend/` gera arquivos de lock separados.
+
+### Comandos
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | Sobe a API (porta 3000) e a interface (porta 4200) em paralelo |
-| `npm run check` | Verifica a sintaxe do backend e compila o frontend |
-| `npm test` | Roda os testes automatizados |
-| `npm run build` | Gera o build do frontend |
+| `npm run dev` | Sobe a API em `http://localhost:3000` e a reinicia quando um arquivo do backend muda (a interface, na porta 4200, entra na fase 3) |
+| `npm run check` | Verifica a sintaxe de todos os `.js` do backend |
+| `npm test` | Roda os testes automatizados (abre o Chromium em modo sem interface) |
+| `npm run build` | Nesta fase, igual ao `check` (o backend não gera artefatos) |
 
-Rode o `npm install` sempre na raiz; rodá-lo dentro de `backend/` ou `frontend/` gera arquivos de lock separados.
+### Variáveis de ambiente
+
+| Variável | Padrão | O que faz |
+| --- | --- | --- |
+| `PORT` | `3000` | Porta da API |
+| `HOST` | `127.0.0.1` | Endereço em que a API escuta; mantenha local, pois a API abre o navegador em qualquer URL pedida |
+| `SONDAGEM_HEADLESS` | (vazio) | Com `false`, o Chromium abre com janela visível |
+| `SONDAGEM_DATA_DIR` | `backend/data` | Pasta onde as execuções são gravadas (`runs/<id>.json`) |
+
+Exemplo: `SONDAGEM_HEADLESS=false npm run dev`.
+
+### Exemplo pela API
+
+Com `npm run dev` no ar, crie uma execução do teste de carregamento (o padrão são 3 medições; `loadRepeats` aceita de 1 a 10):
+
+```bash
+curl -s -X POST http://localhost:3000/api/runs -H "content-type: application/json" -d '{"url":"https://example.com","scenarios":["load"],"loadRepeats":3}'
+```
+
+A resposta traz o `id`. Consulte o progresso e os resultados (troque `<id>`):
+
+```bash
+curl -s http://localhost:3000/api/runs/<id>
+```
+
+Liste o histórico, da execução mais recente para a mais antiga:
+
+```bash
+curl -s http://localhost:3000/api/runs
+```
+
+A execução passa por `queued`, `running` e termina em `done` ou `failed` (com a mensagem em `error`). O resultado fica em `results.load`: as medições em `samples` e a mediana em `median` (`ttfbMs`, `fcpMs`, `domContentLoadedMs`, `loadMs`, `heapMB`, `domNodes`).
 
 ## Como implementar uma fase
 
