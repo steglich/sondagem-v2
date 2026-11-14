@@ -30,14 +30,27 @@ export function validateRunRequest(body) {
   }
   const pattern = textField(body.loginUrlPattern, { label: 'O padrão de URL de login', maxLength: 200 });
   if (pattern.error) return fail(pattern.error);
+  if (body.blockWrites !== undefined && typeof body.blockWrites !== 'boolean') {
+    return fail('O campo blockWrites deve ser true ou false.');
+  }
+  const allow = body.allowWriteUrlPatterns ?? [];
+  if (!Array.isArray(allow) || allow.length > 20 ||
+      allow.some((p) => typeof p !== 'string' || p.trim() === '' || p.length > 200)) {
+    return fail('allowWriteUrlPatterns deve ser uma lista de até 20 textos de até 200 caracteres.');
+  }
   const scenarios = Object.keys(SCENARIOS).filter((id) => body.scenarios.includes(id));
   const config = {};
   for (const id of scenarios) {
     const r = SCENARIOS[id].validate(body);
     if (r.error) return fail(r.error);
-    Object.assign(config, r.config);
+    const { broker, ...rest } = r.config;
+    Object.assign(config, rest);
+    if (broker) config.broker = { ...(config.broker || {}), ...broker };
   }
   config.loginUrlPattern = pattern.value; // texto ou null
+  const hasBroker = scenarios.some((id) => id.startsWith('broker-'));
+  config.blockWrites = body.blockWrites ?? hasBroker;
+  config.allowWriteUrlPatterns = allow.map((p) => p.trim());
   return {
     ok: true,
     value: { url: parsed.href, requireLogin: body.requireLogin === true, scenarios, config },

@@ -13,7 +13,7 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 ## Situação do projeto
 
-As **fases 1 a 4 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host, interface web em Angular, cancelamento, detecção de sessão expirada e comparação entre execuções (veja [Como usar](#como-usar)). As fases 5 e 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
+As **fases 1 a 5 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host, interface web em Angular, cancelamento, detecção de sessão expirada, comparação entre execuções e os cenários de home broker que só observam a página, com bloqueio de escrita e simulador local (veja [Como usar](#como-usar) e [Home broker](#home-broker)). A fase 6 segue planejada. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
 
 | Fase | Change | O que entrega |
 | --- | --- | --- |
@@ -90,13 +90,13 @@ A interface fala com a API pelo endereço `API_URL` em `frontend/src/app/api.ser
 
 ### Teste de fumaça da interface
 
-Com `npm run dev` rodando em outro terminal:
+Com `npm run dev` e o simulador (`npm run sim -w backend`) rodando em outros terminais:
 
 ```bash
 node scripts/ui-smoke.mjs
 ```
 
-O script abre a interface com o Playwright, confere a mensagem de erro sem testes marcados, cria uma execução de carregamento, espera "Concluída" e confere tabela, log e histórico. Imprime `OK` quando tudo passa.
+O script abre a interface com o Playwright, confere a mensagem de erro sem testes marcados, cria uma execução de carregamento, cancela uma execução, compara duas execuções e roda o streaming de cotações contra o simulador, conferindo tabelas, gráficos, log e histórico. Imprime `OK` quando tudo passa.
 
 O Angular CLI 18 avisa que o Node 24 não é oficialmente suportado; o aviso não impede o build. Se algum comando do Angular falhar por versão do Node, use o Node 22 LTS.
 
@@ -199,6 +199,66 @@ curl -s "http://localhost:3000/api/runs/compare?a=<idA>&b=<idB>"
 
 Responde `200` com `a`, `b`, `diff` e `warnings`; `400` quando falta `a` ou `b`, quando os ids são iguais ou quando as URLs são diferentes; `404` se algum id não existe; e `409` se alguma das execuções não está em `done`.
 
+## Home broker
+
+Quatro cenários observam a página de um home broker **sem clicar em nada**:
+
+| Cenário | Id | O que mede |
+| --- | --- | --- |
+| Inicialização | `broker-startup` | Tempo até a primeira cotação e até a primeira mensagem de WebSocket, TTFB, FCP e DOMContentLoaded, com `repeats` aberturas a frio (mediana) |
+| Sessão salva | `broker-saved-session` | Tempo até a tela ficar utilizável já autenticado (exige sessão salva; nenhuma senha é digitada) |
+| Streaming de cotações | `broker-streaming` | Atualizações do preço, latência entre a mensagem de WebSocket e a mudança na tela (mediana, p95, máxima), tarefas longas, quadros perdidos, crescimento do heap e variação de nós DOM |
+| Livro de ofertas e negócios | `broker-book` | Ritmo de atualização do livro e dos negócios, tarefas longas, quadros perdidos e crescimento de linhas |
+
+Na tela, marque os cenários na seção "Home broker" do formulário; os campos aparecem conforme os cenários marcados. Cada resultado mostra um resumo (métrica, valor e unidade), a tabela de medições quando houver e um gráfico por série.
+
+### Campos do objeto `broker`
+
+| Campo | Usado por | Padrão | Regra |
+| --- | --- | --- | --- |
+| `priceSelector` | startup, sessão salva, streaming (obrigatório) | — | Seletor CSS do elemento de preço |
+| `wsUrlFilter` | startup, streaming | — | Só conta WebSockets cuja URL contém este texto |
+| `readySelector` | sessão salva | `priceSelector` | Elemento que indica a tela pronta |
+| `bookSelector` | livro (obrigatório) | — | Seletor do livro de ofertas |
+| `tradesSelector` | livro | — | Seletor da lista de negócios |
+| `rowSelector` | livro | `tr` | Seletor de linha dentro do livro e dos negócios |
+| `observeSeconds` | streaming, livro | `120` | Inteiro de 10 a 300 (recomendado: 120 a 300) |
+| `sampleIntervalSeconds` | streaming, livro | `10` | Inteiro de 2 a 60: intervalo entre amostras de memória |
+| `firstQuoteTimeoutSeconds` | todos | `30` | Inteiro de 5 a 120: espera pela primeira cotação ou pelo elemento |
+| `repeats` | startup, sessão salva | `3` | Inteiro de 1 a 10 |
+| `captureTrace` | streaming | `false` | `true` detalha as tarefas longas por tipo (JavaScript, layout, pintura, coleta de lixo) com um trace de até 30 s, mantido só em memória |
+
+Exemplo com o simulador no ar (observação de 10 s):
+
+```bash
+curl -s -X POST http://localhost:3000/api/runs -H "content-type: application/json" -d '{"url":"http://localhost:4300/","scenarios":["broker-streaming"],"broker":{"priceSelector":"#preco","observeSeconds":10,"sampleIntervalSeconds":2}}'
+```
+
+### Somente leitura
+
+Com algum cenário de home broker, o navegador dos testes **bloqueia toda requisição HTTP que não seja GET, HEAD ou OPTIONS** (`blockWrites`, padrão `true` com home broker e `false` sem). A execução guarda em `blockedWrites` quantas foram bloqueadas e até 50 delas (método e URL sem parâmetros); o log avisa na primeira e o painel mostra a lista.
+
+- `allowWriteUrlPatterns`: lista de até 20 textos; uma escrita passa se a URL contiver algum deles. Na tela, é o campo "Exceções", separado por vírgulas.
+- **Aplicações que usam POST para ler dados** (GraphQL, renovação de token) ficam sem dados com o bloqueio ligado. Use a lista do painel para descobrir o que liberar e informe o padrão **mais específico possível** (ex.: `/graphql`, nunca `/api`).
+- Com o bloqueio ligado o cache HTTP do contexto fica desligado; tempos de rede com e sem bloqueio não são comparáveis.
+- A janela de login não passa pelo bloqueio: o login é feito normalmente.
+- Resultados, logs e arquivos guardam só números, rótulos, seletores informados e URLs sem parâmetros. Nenhum texto da página (saldo, posições, CPF), conteúdo de mensagens, captura de tela ou trace é gravado.
+
+### Simulador
+
+Para testar fora do horário de pregão ou sem um home broker real:
+
+```bash
+npm run sim -w backend
+```
+
+Sobe em `http://localhost:4300` uma página fictícia com preço (`#preco`), livro (`#book`) e negócios (`#negocios`), alimentada por WebSocket em `/feed` (10 mensagens por segundo) e um canal `/chat`. Opções na URL: `?travar=1` (trava 80 ms a cada 2 s), `?atraso=50` (atrasa a atualização da tela em 50 ms), `?vazar=1` (retém memória a cada mensagem) e `?semLimite=1` (a lista de negócios cresce sem parar). `/privado` exige o login simulado em `/entrar`.
+
+### Recomendações
+
+- Para medir quadros perdidos com fidelidade, rode com o navegador visível: `SONDAGEM_HEADLESS=false npm run dev`. Sem interface, a taxa de quadros pode não refletir a tela real.
+- Os números servem para comparar execuções entre si: a instrumentação acrescenta um custo pequeno e constante à página.
+
 ## Como implementar uma fase
 
 Com o OpenSpec instalado e o Claude Code aberto na raiz do repositório:
@@ -214,7 +274,11 @@ Ao concluir todas as tarefas da fase, arquive-a com `/opsx:archive` antes de ini
 1. O limite de vazamento é uma heurística e deve ser calibrado com a linha de base de cada aplicação.
 2. O carregamento a frio não representa um usuário que volta à página.
 3. Os seletores CSS dependem da interface medida; se ela mudar, precisam ser atualizados.
-4. Fora do horário de pregão não há cotações; os cenários de streaming precisam de feed simulado ou de horário de mercado.
+4. Fora do horário de pregão não há cotações; os cenários de home broker precisam do simulador ou de horário de mercado.
+5. A latência de atualização só é medida quando as cotações chegam por WebSocket; com SSE ou consultas periódicas, só as atualizações da tela são contadas.
+6. Mensagens enviadas pela página por WebSocket não são bloqueadas (a página precisa assinar as cotações); os cenários nunca clicam em ações da conta.
+7. WebSockets abertos em Web Workers e páginas dentro de iframes não são instrumentados.
+8. As listas internas da instrumentação guardam até 20 000 itens; acima de cerca de 66 atualizações por segundo durante 5 minutos, as contagens saturam.
 
 ## Licença
 

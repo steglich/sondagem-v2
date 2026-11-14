@@ -25,3 +25,9 @@ export function textField(raw, { label, required = false, maxLength = 500 }) {
   }
   return { value: raw.trim() };
 }
+
+export function boolField(raw, { label, def }) {
+  if (raw === undefined || raw === null) return { value: def };
+  if (typeof raw !== 'boolean') return { error: `${label} deve ser true ou false.` };
+  return { value: raw };
+}

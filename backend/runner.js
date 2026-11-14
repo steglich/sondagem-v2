@@ -6,6 +6,7 @@ import { dataDir } from './lib/paths.js';
 import { sessionPath } from './lib/sessions.js';
 import { CancelledError, SessionExpiredError, throwIfAborted, sleep } from './lib/abort.js';
 import { looksLikeLogin } from './lib/session-check.js';
+import { installWriteGuard } from './lib/write-guard.js';
 import { SCENARIOS } from './scenarios/index.js';
 
 const ACTIVE = ['queued', 'running', 'waiting_login'];
@@ -69,6 +70,7 @@ export function createRun(value) {
     error: null,
     logs: [],
     results: {},
+    blockedWrites: { count: 0, requests: [] },
   };
   runs.set(run.id, run);
   saveRun(run);
@@ -190,8 +192,18 @@ async function executeRun(run) {
         saveRun(run);
       },
       // Lê o arquivo de sessão a cada chamada: depois de uma reautenticação ele muda.
-      newContext: (extra = {}) =>
-        browser.newContext({ ...(existsSync(sessionFile) ? { storageState: sessionFile } : {}), ...extra }),
+      newContext: async (extra = {}) => {
+        const context = await browser.newContext({
+          ...(existsSync(sessionFile) ? { storageState: sessionFile } : {}),
+          ...(run.config.blockWrites ? { serviceWorkers: 'block' } : {}),
+          ...extra,
+        });
+        if (run.config.blockWrites) {
+          await installWriteGuard(context, run, (method, url) =>
+            log(run, 'warn', `Requisição de escrita bloqueada: ${method} ${url}. Outras ocorrências não serão registradas no log.`));
+        }
+        return context;
+      },
       checkpoint: () => throwIfAborted(signal),
       sleep: (ms) => sleep(ms, signal),
       checkSession: async (page) => {
@@ -225,11 +237,13 @@ async function executeRun(run) {
       log(run, 'info', `Teste "${id}" iniciado.`);
       await SCENARIOS[id].run(ctx);
       log(run, 'info', `Teste "${id}" concluído.`);
+      saveRun(run); // grava blockedWrites
       currentScenario = null;
     }
     setStatus(run, 'done');
     log(run, 'info', 'Execução concluída.');
   } catch (err) {
+    saveRun(run); // grava blockedWrites
     if (signal.aborted) {
       // Qualquer erro depois do abort (inclusive "browser closed") é tratado como cancelamento.
       if (currentScenario && run.results[currentScenario]) run.results[currentScenario].partial = true;

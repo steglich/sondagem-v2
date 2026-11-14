@@ -10,6 +10,10 @@ export const STATUS_LABELS: Record<string, string> = {
 export const SCENARIO_LABELS: Record<string, string> = {
   load: 'Carregamento',
   leak: 'Vazamento de memória',
+  'broker-startup': 'Home broker — Inicialização',
+  'broker-saved-session': 'Home broker — Sessão salva',
+  'broker-streaming': 'Home broker — Streaming de cotações',
+  'broker-book': 'Home broker — Livro de ofertas e negócios',
 };
 
 export const VERDICT_LABELS: Record<string, string> = {

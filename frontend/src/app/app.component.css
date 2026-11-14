@@ -212,3 +212,34 @@ button.secondary {
 }
 .swatch.a { background: #6b7280; }
 .swatch.b { background: #1d4ed8; margin-left: 12px; }
+
+.note {
+  font-size: 13px;
+  color: #4b5563;
+  margin: 4px 0 8px;
+}
+.hint {
+  color: #6b7280;
+  margin-left: 4px;
+}
+.broker-result {
+  margin-top: 16px;
+}
+.series {
+  margin: 8px 0;
+}
+.series figcaption {
+  font-size: 13px;
+  color: #4b5563;
+}
+.blocked {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 12px 0;
+}
+.blocked ul {
+  margin: 4px 0;
+  font-size: 12px;
+}

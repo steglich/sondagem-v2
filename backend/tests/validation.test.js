@@ -57,7 +57,7 @@ test('pedido válido aplica padrões', () => {
       url: 'https://example.com/',
       requireLogin: false,
       scenarios: ['load'],
-      config: { loadRepeats: 3, loginUrlPattern: null },
+      config: { loadRepeats: 3, loginUrlPattern: null, blockWrites: false, allowWriteUrlPatterns: [] },
     },
   });
 });

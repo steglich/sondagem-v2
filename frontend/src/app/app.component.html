@@ -40,6 +40,45 @@
         }
       </fieldset>
 
+      <fieldset data-testid="broker-section">
+        <legend>Home broker</legend>
+        <p class="note">O Sondagem só observa: não envia ordens nem grava dados da página. Fora do horário de pregão não há cotações.</p>
+        @for (s of brokerScenarios; track s.id) {
+          <label class="check">
+            <input [attr.data-testid]="'scenario-' + s.id" [name]="'scenario-' + s.id" type="checkbox"
+              [(ngModel)]="form.brokerSelected[s.id]"> {{ s.label }}
+          </label>
+        }
+        @if (selectedBrokerScenarios().length > 0) {
+          @for (f of visibleBrokerFields(); track f.name) {
+            @if (f.type === 'checkbox') {
+              <label class="check">
+                <input [attr.data-testid]="'broker-' + f.name" [name]="'broker-' + f.name" type="checkbox"
+                  [(ngModel)]="form.broker[f.name]"> {{ f.label }}
+              </label>
+            } @else if (f.type === 'number') {
+              <!-- type="number" fixo: com [type] dinâmico o ngModel envia texto em vez de número -->
+              <label>{{ f.label }}
+                @if (f.hint) { <small class="hint">({{ f.hint }})</small> }
+                <input [attr.data-testid]="'broker-' + f.name" [name]="'broker-' + f.name" type="number"
+                  [(ngModel)]="form.broker[f.name]">
+              </label>
+            } @else {
+              <label>{{ f.label }}
+                <input [attr.data-testid]="'broker-' + f.name" [name]="'broker-' + f.name" type="text"
+                  [placeholder]="f.placeholder || ''" [(ngModel)]="form.broker[f.name]">
+              </label>
+            }
+          }
+          <label class="check">
+            <input data-testid="block-writes" name="blockWrites" type="checkbox" [(ngModel)]="form.blockWrites"> Bloquear requisições de escrita
+          </label>
+          <label>Exceções (padrões de URL separados por vírgula)
+            <input data-testid="allow-write" name="allowWrite" type="text" [(ngModel)]="form.allowWrite" placeholder="/graphql">
+          </label>
+        }
+      </fieldset>
+
       <button data-testid="submit" type="submit" [disabled]="submitting()">Executar</button>
     </form>
     @if (error(); as message) {
@@ -112,6 +151,55 @@
             }
           </tbody>
         </table>
+      }
+
+      @for (entry of brokerResults(); track entry[0]) {
+        <div class="broker-result" [attr.data-testid]="'broker-result-' + entry[0]">
+          <h3>{{ scenarioLabel(entry[0]) }}
+            @if (entry[1].partial) { <span class="partial">Resultado parcial</span> }
+          </h3>
+          <table data-testid="broker-summary">
+            <thead><tr><th>Métrica</th><th>Valor</th><th>Unidade</th></tr></thead>
+            <tbody>
+              @for (s of entry[1].summary; track s.key) {
+                <tr><td>{{ s.label }}</td><td>{{ fmt(s.value, 2) }}</td><td>{{ s.unit }}</td></tr>
+              }
+            </tbody>
+          </table>
+          @if (entry[1].table; as t) {
+            <table data-testid="broker-table">
+              <thead><tr>@for (c of t.columns; track c.key) { <th>{{ c.label }}</th> }</tr></thead>
+              <tbody>
+                @for (row of t.rows; track $index) {
+                  <tr>
+                    @for (c of t.columns; track c.key) {
+                      <td>{{ row[c.key] === null || row[c.key] === undefined ? '—' : row[c.key] }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          @for (s of entry[1].series ?? []; track s.key) {
+            <figure class="series">
+              <figcaption>{{ s.label }} ({{ s.unit }})</figcaption>
+              <svg class="chart" viewBox="0 0 600 200" role="img" [attr.aria-label]="s.label" data-testid="broker-chart">
+                <polyline [attr.points]="seriesPoints(s)" fill="none" stroke="currentColor" stroke-width="2" />
+              </svg>
+            </figure>
+          }
+        </div>
+      }
+
+      @if (run.blockedWrites && run.blockedWrites.count > 0) {
+        <div class="blocked" data-testid="blocked-writes">
+          <p>Requisições de escrita bloqueadas: <strong>{{ run.blockedWrites.count }}</strong></p>
+          <ul>
+            @for (r of run.blockedWrites.requests; track $index) {
+              <li><code>{{ r.method }} {{ r.url }}</code></li>
+            }
+          </ul>
+        </div>
       }
 
       <h3>Log</h3>

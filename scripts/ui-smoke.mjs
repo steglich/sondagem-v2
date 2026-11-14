@@ -107,6 +107,29 @@ async function main() {
   const warnings = await tid('compare-warning').count();
   if (warnings !== 0) return fail(`a comparação mostrou ${warnings} aviso(s), esperava nenhum.`);
 
+  // Home broker (pré-condição extra: `npm run sim -w backend` rodando).
+  await tid('url').fill('http://localhost:4300/');
+  await tid('scenario-load').uncheck();
+  await tid('scenario-broker-streaming').check();
+  await tid('broker-priceSelector').fill('#preco');
+  await tid('broker-observeSeconds').fill('10');
+  await tid('submit').click();
+  try {
+    // Espera o painel trocar para a nova execução antes de olhar o status.
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid=panel] .url')?.textContent?.includes('localhost:4300'),
+      null,
+      { timeout: 15000 },
+    );
+    await waitStatus('Concluída', 120000);
+  } catch {
+    const s = await tid('status').innerText().catch(() => '(sem painel)');
+    return fail(`a execução de streaming não chegou a "Concluída" (status: ${s}). O simulador está no ar?`);
+  }
+  if ((await tid('broker-summary').count()) < 1) return fail('resumo do home broker não encontrado.');
+  if ((await tid('broker-chart').count()) < 1) return fail('nenhum gráfico do home broker.');
+  if (!(await tid('blocked-writes').isVisible())) return fail('a lista de requisições bloqueadas não apareceu.');
+
   await browser.close();
   console.log('OK');
   process.exit(0);

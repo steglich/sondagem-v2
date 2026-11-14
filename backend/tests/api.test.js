@@ -88,7 +88,7 @@ test('POST válido mede a página fixture até done', async () => {
     assert.ok(key in created, `campo ${key} ausente`);
   }
   assert.ok(['queued', 'running'].includes(created.status));
-  assert.deepEqual(created.config, { loadRepeats: 2, loginUrlPattern: null });
+  assert.deepEqual(created.config, { loadRepeats: 2, loginUrlPattern: null, blockWrites: false, allowWriteUrlPatterns: [] });
 
   const run = await waitFinished(created.id);
   assert.equal(run.status, 'done');

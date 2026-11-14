@@ -30,7 +30,17 @@ export interface LeakResult {
   partial?: boolean;
 }
 
-export interface RunResults { load?: LoadResult; leak?: LeakResult; }
+export interface SummaryItem { key: string; label: string; value: number | null; unit: string; }
+export interface ResultTable { columns: { key: string; label: string }[]; rows: Record<string, number | string | null>[]; }
+export interface ResultSeries { key: string; label: string; unit: string; xLabel: string; points: { x: number; y: number }[]; }
+export interface BrokerResult { summary: SummaryItem[]; table?: ResultTable; series?: ResultSeries[]; partial?: boolean; }
+export interface BlockedWrites { count: number; requests: { method: string; url: string }[]; }
+
+export interface RunResults {
+  load?: LoadResult;
+  leak?: LeakResult;
+  [scenario: string]: LoadResult | LeakResult | BrokerResult | undefined;
+}
 
 export interface Run {
   id: string;
@@ -43,6 +53,7 @@ export interface Run {
   error: string | null;
   logs: LogEntry[];
   results: RunResults;
+  blockedWrites?: BlockedWrites;
 }
 
 export interface RunSummary {
@@ -58,6 +69,9 @@ export interface CreateRunRequest {
   actionSelector?: string;
   leakThresholdMB?: number;
   loginUrlPattern?: string;
+  broker?: Record<string, string | number | boolean>;
+  blockWrites?: boolean;
+  allowWriteUrlPatterns?: string[];
 }
 
 export interface MetricDiff { a: number | null; b: number | null; deltaPct: number | null; }
