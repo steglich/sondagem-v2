@@ -12,7 +12,7 @@ const LOGIN_HTML = '<!doctype html><html lang="pt-BR"><body><h1>Entrar</h1><inpu
   + "<script>document.cookie = 'sess=1; path=/';</script></body></html>";
 
 export async function startSim({ port = 0, tickMs = 100 } = {}) {
-  const hits = { cotacoes: 0, ordem: 0, consulta: 0 };
+  const hits = { cotacoes: 0, ordem: 0, consulta: 0, favorito: 0 };
   let paused = false;
 
   const sendFile = (res, name, type) => {
@@ -37,6 +37,11 @@ export async function startSim({ port = 0, tickMs = 100 } = {}) {
     }
     if (method === 'POST' && path === '/api/consulta') {
       hits.consulta += 1;
+      res.writeHead(200, { 'content-type': 'application/json' });
+      return res.end(JSON.stringify({ ok: true }));
+    }
+    if (method === 'POST' && path === '/api/favorito') {
+      hits.favorito += 1;
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ ok: true }));
     }

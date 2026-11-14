@@ -130,6 +130,31 @@ async function main() {
   if ((await tid('broker-chart').count()) < 1) return fail('nenhum gráfico do home broker.');
   if (!(await tid('blocked-writes').isVisible())) return fail('a lista de requisições bloqueadas não apareceu.');
 
+  // Troca de ativos (simulador no ar). A URL muda para o painel poder ser reconhecido.
+  await tid('url').fill('http://localhost:4300/?troca=1');
+  await tid('scenario-broker-streaming').uncheck();
+  await tid('scenario-broker-ticker-switch').check();
+  await tid('broker-tickerSelector').fill('.ticker');
+  await tid('broker-chartSelector').fill('#grafico');
+  await tid('broker-symbolSelector').fill('#ativo');
+  await tid('broker-iterations').fill('4');
+  await tid('submit').click();
+  try {
+    await page.waitForFunction(
+      () => document.querySelector('[data-testid=panel] .url')?.textContent?.includes('troca=1'),
+      null,
+      { timeout: 15000 },
+    );
+    await waitStatus('Concluída', 120000);
+  } catch {
+    const s = await tid('status').innerText().catch(() => '(sem painel)');
+    return fail(`a troca de ativos não chegou a "Concluída" (status: ${s}).`);
+  }
+  const tickerRows = await page.locator('[data-testid=broker-table] tbody tr').count();
+  if (tickerRows !== 4) return fail(`esperava 4 linhas na tabela da troca de ativos, encontrei ${tickerRows}.`);
+  const verdict = (await tid('broker-verdict').innerText().catch(() => '')).trim();
+  if (verdict !== 'Sem crescimento relevante') return fail(`veredito inesperado: "${verdict}".`);
+
   await browser.close();
   console.log('OK');
   process.exit(0);

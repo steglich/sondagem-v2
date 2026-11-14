@@ -18,6 +18,7 @@ export function pageInstrumentation(cfg) {
   let lastWs = null;
   let lastWsUsed = null;
   let suspendedAt = null;
+  let pending = null; // medição de interação em andamento
 
   // 1. WebSocket: registra só horários; não lê o conteúdo.
   const NativeWebSocket = window.WebSocket;
@@ -69,6 +70,10 @@ export function pageInstrumentation(cfg) {
       }
     }
     for (const name of touched) push(state.watchers[name].times, t);
+    if (pending && pending.t0 !== null && pending.activityAt === null && pending.opts.selector &&
+        pending.opts.event !== 'resize' && changeSeen()) {
+      if (records.some((r) => touches(r, pending.opts.selector))) markActivity(t);
+    }
     if (price && priceHasText()) {
       push(state.priceTimes, t);
       // cada mensagem de WebSocket é usada no máximo uma vez; ignora diferenças acima de 2 s
@@ -113,6 +118,63 @@ export function pageInstrumentation(cfg) {
     if (!w || !w.rowSelector) return null;
     try { return document.querySelectorAll(`${w.selector} ${w.rowSelector}`).length; } catch { return null; }
   };
+
+  // --- Medição de interação (fase 6) ---
+  // O texto fica só dentro da página, para comparação (regra D4 da fase 5).
+  const textOf = (selector) => {
+    try {
+      const el = document.querySelector(selector);
+      return el ? el.textContent : null;
+    } catch { return null; }
+  };
+
+  const markActivity = (t) => {
+    if (!pending || pending.activityAt !== null) return;
+    const p = pending;
+    p.activityAt = t;
+    // dois quadros depois da mudança: o quadro que a contém já foi apresentado
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      p.doneAt = now();
+      if (p.resolve) p.resolve();
+    }));
+  };
+
+  // Com changeSelector, só vale atividade depois que o texto desse elemento mudar.
+  const changeSeen = () => {
+    if (!pending.opts.changeSelector) return true;
+    if (!pending.changed && textOf(pending.opts.changeSelector) !== pending.baseline) pending.changed = true;
+    return pending.changed;
+  };
+
+  const startTimer = () => { if (pending && pending.t0 === null) pending.t0 = now(); };
+  window.addEventListener('pointerdown', startTimer, true);
+  window.addEventListener('keydown', startTimer, true);
+  window.addEventListener('resize', () => {
+    if (pending && pending.opts.event === 'resize' && pending.t0 !== null) markActivity(now());
+  });
+
+  // Desenho em canvas conta como atividade quando o canvas está dentro da área observada.
+  const hookDraw = (proto, names) => {
+    if (!proto) return;
+    for (const name of names) {
+      const original = proto[name];
+      if (typeof original !== 'function') continue;
+      proto[name] = function (...args) {
+        if (pending && pending.opts.canvas && pending.t0 !== null && pending.activityAt === null) {
+          try {
+            const c = this.canvas;
+            if (c && c.closest && c.closest(pending.opts.selector) && changeSeen()) markActivity(now());
+          } catch {}
+        }
+        return original.apply(this, args);
+      };
+    }
+  };
+  hookDraw(window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype,
+    ['fillRect', 'strokeRect', 'clearRect', 'fill', 'stroke', 'drawImage', 'putImageData', 'fillText']);
+  hookDraw(window.WebGLRenderingContext && window.WebGLRenderingContext.prototype, ['drawArrays', 'drawElements']);
+  hookDraw(window.WebGL2RenderingContext && window.WebGL2RenderingContext.prototype,
+    ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced']);
 
   window.__sondagem = {
     now,
@@ -170,6 +232,45 @@ export function pageInstrumentation(cfg) {
         frames: { total: state.frames.total, dropped: state.frames.dropped, maxGapMs: state.frames.maxGapMs },
         watchers,
       };
+    },
+    // opts: { selector, canvas?: boolean, changeSelector?: string, startNow?: boolean, event?: 'resize' }
+    arm(opts) {
+      pending = {
+        opts,
+        t0: opts.startNow ? now() : null, // sem startNow, o relógio começa no próximo pointerdown/keydown
+        activityAt: null,
+        doneAt: null,
+        resolve: null,
+        changed: false,
+        baseline: opts.changeSelector ? textOf(opts.changeSelector) : null,
+      };
+    },
+    // Promise<{ durationMs } | null>
+    result(timeoutMs) {
+      const p = pending;
+      if (!p) return Promise.resolve(null);
+      const finish = () => {
+        if (pending === p) pending = null;
+        return p.doneAt !== null && p.t0 !== null ? { durationMs: p.doneAt - p.t0 } : null;
+      };
+      if (p.doneAt !== null) return Promise.resolve(finish());
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => resolve(finish()), timeoutMs);
+        p.resolve = () => { clearTimeout(timer); resolve(finish()); };
+      });
+    },
+    // Fecha os WebSockets acompanhados; devolve quantos fechou.
+    closeSockets() {
+      let closed = 0;
+      for (const ws of Array.from(state.sockets)) {
+        try { ws.close(); closed += 1; } catch {}
+      }
+      return closed;
+    },
+    // Horário da primeira atualização de preço depois de `t`, ou null.
+    priceUpdateAfter(t) {
+      for (const x of state.priceTimes) if (x > t) return x;
+      return null;
     },
   };
 }

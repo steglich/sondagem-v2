@@ -3,8 +3,8 @@
 import { pageInstrumentation } from '../../instrumentation/page-script.js';
 import { round } from '../../lib/stats.js';
 
-export function item(key, label, value, unit) {
-  return { key, label, value: typeof value === 'number' ? round(value, 2) : null, unit };
+export function item(key, label, value, unit, decimals = 2) {
+  return { key, label, value: typeof value === 'number' ? round(value, decimals) : null, unit };
 }
 
 // Cria um contexto novo com a instrumentação instalada antes de qualquer script da página.

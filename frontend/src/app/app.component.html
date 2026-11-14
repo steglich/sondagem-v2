@@ -43,6 +43,7 @@
       <fieldset data-testid="broker-section">
         <legend>Home broker</legend>
         <p class="note">O Sondagem só observa: não envia ordens nem grava dados da página. Fora do horário de pregão não há cotações.</p>
+        <p class="note">Os cenários de interação clicam apenas nos seletores informados e recusam botões de ordem, transferência, saque, cadastro e senha.</p>
         @for (s of brokerScenarios; track s.id) {
           <label class="check">
             <input [attr.data-testid]="'scenario-' + s.id" [name]="'scenario-' + s.id" type="checkbox"
@@ -55,6 +56,11 @@
               <label class="check">
                 <input [attr.data-testid]="'broker-' + f.name" [name]="'broker-' + f.name" type="checkbox"
                   [(ngModel)]="form.broker[f.name]"> {{ f.label }}
+              </label>
+            } @else if (f.type === 'lines') {
+              <label>{{ f.label }}
+                <textarea [attr.data-testid]="'broker-' + f.name" [name]="'broker-' + f.name" rows="3"
+                  [placeholder]="f.placeholder || ''" [(ngModel)]="form.broker[f.name]"></textarea>
               </label>
             } @else if (f.type === 'number') {
               <!-- type="number" fixo: com [type] dinâmico o ngModel envia texto em vez de número -->
@@ -158,6 +164,9 @@
           <h3>{{ scenarioLabel(entry[0]) }}
             @if (entry[1].partial) { <span class="partial">Resultado parcial</span> }
           </h3>
+          @if (entry[1].verdict; as verdict) {
+            <p class="verdict" [class]="'verdict ' + verdict" data-testid="broker-verdict">{{ verdictLabels[verdict] }}</p>
+          }
           <table data-testid="broker-summary">
             <thead><tr><th>Métrica</th><th>Valor</th><th>Unidade</th></tr></thead>
             <tbody>
@@ -173,7 +182,7 @@
                 @for (row of t.rows; track $index) {
                   <tr>
                     @for (c of t.columns; track c.key) {
-                      <td>{{ row[c.key] === null || row[c.key] === undefined ? '—' : row[c.key] }}</td>
+                      <td>{{ cell(row[c.key]) }}</td>
                     }
                   </tr>
                 }

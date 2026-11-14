@@ -13,7 +13,7 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 ## Situação do projeto
 
-As **fases 1 a 5 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host, interface web em Angular, cancelamento, detecção de sessão expirada, comparação entre execuções e os cenários de home broker que só observam a página, com bloqueio de escrita e simulador local (veja [Como usar](#como-usar) e [Home broker](#home-broker)). A fase 6 segue planejada. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
+**As seis fases estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host, interface web em Angular, cancelamento, detecção de sessão expirada, comparação entre execuções e os 14 cenários de home broker — quatro que só observam a página e dez que interagem com ela —, com bloqueio de escrita, clique seguro e simulador local (veja [Como usar](#como-usar) e [Home broker](#home-broker)). A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
 
 | Fase | Change | O que entrega |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ Com `npm run dev` e o simulador (`npm run sim -w backend`) rodando em outros ter
 node scripts/ui-smoke.mjs
 ```
 
-O script abre a interface com o Playwright, confere a mensagem de erro sem testes marcados, cria uma execução de carregamento, cancela uma execução, compara duas execuções e roda o streaming de cotações contra o simulador, conferindo tabelas, gráficos, log e histórico. Imprime `OK` quando tudo passa.
+O script abre a interface com o Playwright, confere a mensagem de erro sem testes marcados, cria uma execução de carregamento, cancela uma execução, compara duas execuções, roda o streaming de cotações e a troca de ativos contra o simulador, conferindo tabelas, gráficos, log e histórico. Imprime `OK` quando tudo passa.
 
 O Angular CLI 18 avisa que o Node 24 não é oficialmente suportado; o aviso não impede o build. Se algum comando do Angular falhar por versão do Node, use o Node 22 LTS.
 
@@ -201,6 +201,29 @@ Responde `200` com `a`, `b`, `diff` e `warnings`; `400` quando falta `a` ou `b`,
 
 ## Home broker
 
+### Todos os cenários
+
+| Id | Nome | Tipo |
+| --- | --- | --- |
+| `load` | Carregamento | Página web |
+| `leak` | Vazamento de memória | Página web |
+| `broker-startup` | Inicialização | Home broker — observação |
+| `broker-saved-session` | Sessão salva | Home broker — observação |
+| `broker-streaming` | Streaming de cotações | Home broker — observação |
+| `broker-book` | Livro de ofertas e negócios | Home broker — observação |
+| `broker-ticker-switch` | Troca de ativos | Home broker — interação |
+| `broker-chart-interval` | Troca de intervalo do gráfico | Home broker — interação |
+| `broker-search` | Busca de ativo | Home broker — interação |
+| `broker-favorites` | Lista de favoritos | Home broker — interação |
+| `broker-navigation` | Navegação entre telas | Home broker — interação |
+| `broker-details` | Abrir e fechar detalhes | Home broker — interação |
+| `broker-big-list` | Lista grande | Home broker — interação |
+| `broker-sort-filter` | Ordenação e filtro | Home broker — interação |
+| `broker-network-drop` | Queda e volta da rede | Home broker — interação |
+| `broker-resize` | Redimensionamento | Home broker — interação |
+
+### Cenários de observação
+
 Quatro cenários observam a página de um home broker **sem clicar em nada**:
 
 | Cenário | Id | O que mede |
@@ -234,6 +257,39 @@ Exemplo com o simulador no ar (observação de 10 s):
 curl -s -X POST http://localhost:3000/api/runs -H "content-type: application/json" -d '{"url":"http://localhost:4300/","scenarios":["broker-streaming"],"broker":{"priceSelector":"#preco","observeSeconds":10,"sampleIntervalSeconds":2}}'
 ```
 
+### Cenários de interação
+
+Dez cenários interagem com a página — cliques, digitação, rolagem, rede e tamanho da janela. O tempo de uma interação é medido **dentro da página**, do evento de entrada (clique ou tecla) até a primeira mudança na área indicada (alteração no DOM ou desenho em `canvas`), mais dois quadros de animação; sem mudança em 10 s, o valor fica vazio e o log avisa. Se nenhuma interação responder, a execução falha citando o seletor.
+
+Os sete cenários **repetitivos** (troca de ativos, intervalo, busca, favoritos, navegação, detalhes, ordenação e filtro) também medem heap e nós DOM a cada repetição e dão o veredito de vazamento ("Suspeita de vazamento" quando a inclinação do heap passa de `leakThresholdMB`, padrão 0,1 MB por repetição). Todos aceitam `iterations` (3 a 50, padrão 10) e `leakThresholdMB`.
+
+| Cenário | O que mede | Campos (`*` = obrigatório) |
+| --- | --- | --- |
+| `broker-ticker-switch` | Tempo até o gráfico ser redesenhado ao trocar de ativo | `tickerSelector`* (pelo menos 2 elementos), `chartSelector`*, `symbolSelector` (só conta o redesenho depois que o código do ativo muda) |
+| `broker-chart-interval` | Tempo de redesenho do gráfico ao trocar de intervalo | `intervalSelectors`* (2 a 8), `chartSelector`* |
+| `broker-search` | Atraso entre cada tecla e a atualização das sugestões | `searchInputSelector`*, `searchQuery`* (até 20 caracteres), `suggestionsSelector`*, `suggestionItemSelector` (clica na primeira sugestão) |
+| `broker-favorites` | Tempo para adicionar e remover um favorito | `favoriteAddSelector`*, `favoriteRemoveSelector`*, `favoritesListSelector` (padrão `body`) |
+| `broker-navigation` | Tempo até a área de conteúdo mudar ao trocar de tela | `screenSelectors`* (2 a 8), `contentSelector`* |
+| `broker-details` | Tempo para abrir e fechar um painel de detalhes | `detailsOpenSelector`*, `detailsCloseSelector`*, `detailsSelector`* |
+| `broker-big-list` | Quadros perdidos, tarefas longas, linhas e memória ao rolar uma lista | `listSelector`*, `rowSelector` (padrão `tr`), `scrollSteps` (5 a 200, padrão 30), `scrollStepPx` (100 a 5000, padrão 600) |
+| `broker-sort-filter` | Tempo até a tabela ser atualizada ao ordenar e filtrar | `sortSelectors`* (1 a 8), `tableSelector`*, `filterInputSelector`, `filterText` (até 50 caracteres) |
+| `broker-network-drop` | Tempo de reconexão e tempo sem dados após derrubar a rede | `priceSelector`*, `wsUrlFilter`, `offlineSeconds` (2 a 30, padrão 5), `errorSelector`, `repeats` |
+| `broker-resize` | Tempo de reflow e quadros perdidos ao mudar o tamanho da janela | `viewports` (2 a 6 no formato `1366x768`; padrão `1366x768` e `768x1024`) |
+
+Listas (`intervalSelectors`, `screenSelectors`, `sortSelectors`, `viewports`) vão como lista JSON na API; na tela, **uma linha por item** (seletores podem conter vírgula). `broker-network-drop` não falha quando a aplicação não reconecta: isso é um achado, registrado em "Recuperações".
+
+Exemplo com o simulador no ar (quatro trocas de ativo):
+
+```bash
+curl -s -X POST http://localhost:3000/api/runs -H "content-type: application/json" -d '{"url":"http://localhost:4300/","scenarios":["broker-ticker-switch"],"broker":{"tickerSelector":".ticker","chartSelector":"#grafico","symbolSelector":"#ativo","iterations":4}}'
+```
+
+#### Clique seguro
+
+Antes de clicar, o Sondagem **recusa** o elemento (e a execução falha citando o seletor) quando o texto, o rótulo (`aria-label`) ou o título dele contém uma destas palavras: comprar, vender, enviar ordem, confirmar ordem, transferir, sacar, resgatar, cadastrar, alterar senha, trocar senha, buy, sell — ou quando o elemento está num formulário com campo de senha. O Sondagem também **nunca digita** em campo de senha. Não há opção para desligar essas travas; elas são uma segunda barreira, além do bloqueio de escrita.
+
+**Favoritos:** se a aplicação grava favoritos no servidor (POST/PUT/DELETE), o bloqueio de escrita barra a chamada e a tela pode não refletir a mudança. Incluir o endereço em `allowWriteUrlPatterns` é decisão sua — e altera dados da conta de teste.
+
 ### Somente leitura
 
 Com algum cenário de home broker, o navegador dos testes **bloqueia toda requisição HTTP que não seja GET, HEAD ou OPTIONS** (`blockWrites`, padrão `true` com home broker e `false` sem). A execução guarda em `blockedWrites` quantas foram bloqueadas e até 50 delas (método e URL sem parâmetros); o log avisa na primeira e o painel mostra a lista.
@@ -253,6 +309,8 @@ npm run sim -w backend
 ```
 
 Sobe em `http://localhost:4300` uma página fictícia com preço (`#preco`), livro (`#book`) e negócios (`#negocios`), alimentada por WebSocket em `/feed` (10 mensagens por segundo) e um canal `/chat`. Opções na URL: `?travar=1` (trava 80 ms a cada 2 s), `?atraso=50` (atrasa a atualização da tela em 50 ms), `?vazar=1` (retém memória a cada mensagem) e `?semLimite=1` (a lista de negócios cresce sem parar). `/privado` exige o login simulado em `/entrar`.
+
+Para os cenários de interação, a página também tem lista de ativos (`.ticker`), código do ativo (`#ativo`), gráfico em canvas (`#grafico`), intervalos (`.intervalo`), busca (`#busca`, `#sugestoes`, `.sugestao`), favoritos (`#fav-add`, `#fav-rem`, `#favoritos`), menu (`.menu-item`, `#conteudo`), painel de detalhes (`#abrir-detalhe`, `#detalhe`, `#fechar-detalhe`), lista de 5000 linhas (`#lista-grande`), tabela ordenável (`.ordenar`, `#tabela`, `#filtro`) e aviso de conexão (`#erro-conexao`). Opções: `?vazarTroca=1` (retém ~1 MB por troca de ativo) e `?semReconexao=1` (o feed não reconecta depois de cair).
 
 ### Recomendações
 
@@ -279,6 +337,10 @@ Ao concluir todas as tarefas da fase, arquive-a com `/opsx:archive` antes de ini
 6. Mensagens enviadas pela página por WebSocket não são bloqueadas (a página precisa assinar as cotações); os cenários nunca clicam em ações da conta.
 7. WebSockets abertos em Web Workers e páginas dentro de iframes não são instrumentados.
 8. As listas internas da instrumentação guardam até 20 000 itens; acima de cerca de 66 atualizações por segundo durante 5 minutos, as contagens saturam.
+9. Na troca de intervalo (e na troca de ativo sem `symbolSelector`), com streaming ativo o "redesenho após o clique" pode ser só mais um tick do gráfico; os tempos podem ficar subestimados.
+10. Gráficos desenhados em `OffscreenCanvas` ou num Web Worker não são detectados; a medição fica vazia.
+11. Na queda de rede, os WebSockets são fechados de forma limpa; aplicações que só reconectam após fechamento anormal aparecem com menos recuperações.
+12. Cliques e teclas são sintéticos, mais rápidos e regulares que os de uma pessoa: os números servem para comparar execuções, não como experiência absoluta. `page.setViewportSize` muda o tamanho de uma vez, diferente de arrastar a borda da janela.
 
 ## Licença
 

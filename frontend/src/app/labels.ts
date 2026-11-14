@@ -14,6 +14,16 @@ export const SCENARIO_LABELS: Record<string, string> = {
   'broker-saved-session': 'Home broker — Sessão salva',
   'broker-streaming': 'Home broker — Streaming de cotações',
   'broker-book': 'Home broker — Livro de ofertas e negócios',
+  'broker-ticker-switch': 'Home broker — Troca de ativos',
+  'broker-chart-interval': 'Home broker — Troca de intervalo do gráfico',
+  'broker-search': 'Home broker — Busca de ativo',
+  'broker-favorites': 'Home broker — Lista de favoritos',
+  'broker-navigation': 'Home broker — Navegação entre telas',
+  'broker-details': 'Home broker — Abrir e fechar detalhes',
+  'broker-big-list': 'Home broker — Lista grande',
+  'broker-sort-filter': 'Home broker — Ordenação e filtro',
+  'broker-network-drop': 'Home broker — Queda e volta da rede',
+  'broker-resize': 'Home broker — Redimensionamento',
 };
 
 export const VERDICT_LABELS: Record<string, string> = {

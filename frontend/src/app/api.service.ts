@@ -33,7 +33,13 @@ export interface LeakResult {
 export interface SummaryItem { key: string; label: string; value: number | null; unit: string; }
 export interface ResultTable { columns: { key: string; label: string }[]; rows: Record<string, number | string | null>[]; }
 export interface ResultSeries { key: string; label: string; unit: string; xLabel: string; points: { x: number; y: number }[]; }
-export interface BrokerResult { summary: SummaryItem[]; table?: ResultTable; series?: ResultSeries[]; partial?: boolean; }
+export interface BrokerResult {
+  summary: SummaryItem[];
+  table?: ResultTable;
+  series?: ResultSeries[];
+  partial?: boolean;
+  verdict?: 'suspect' | 'ok' | null;
+}
 export interface BlockedWrites { count: number; requests: { method: string; url: string }[]; }
 
 export interface RunResults {
@@ -69,7 +75,7 @@ export interface CreateRunRequest {
   actionSelector?: string;
   leakThresholdMB?: number;
   loginUrlPattern?: string;
-  broker?: Record<string, string | number | boolean>;
+  broker?: Record<string, string | number | boolean | string[]>;
   blockWrites?: boolean;
   allowWriteUrlPatterns?: string[];
 }

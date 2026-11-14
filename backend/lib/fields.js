@@ -31,3 +31,16 @@ export function boolField(raw, { label, def }) {
   if (typeof raw !== 'boolean') return { error: `${label} deve ser true ou false.` };
   return { value: raw };
 }
+
+// Lista de textos não vazios. Com `pattern` (RegExp), cada item precisa casar.
+export function listField(raw, { label, min, max, def, pattern, maxLength = 500 }) {
+  if (raw === undefined || raw === null) {
+    if (def !== undefined) return { value: def };
+    return min > 0 ? { error: `Informe ${label}.` } : { value: [] };
+  }
+  const ok = Array.isArray(raw) && raw.length >= min && raw.length <= max &&
+    raw.every((v) => typeof v === 'string' && v.trim() !== '' && v.length <= maxLength &&
+      (!pattern || pattern.test(v.trim())));
+  if (!ok) return { error: `${label} deve ser uma lista de ${min} a ${max} itens válidos.` };
+  return { value: raw.map((v) => v.trim()) };
+}

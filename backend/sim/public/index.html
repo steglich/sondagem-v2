@@ -29,6 +29,40 @@
   <h2>Negócios</h2>
   <table id="negocios"><tbody></tbody></table>
   <button id="comprar">Enviar ordem</button>
+
+  <h2>Ativos e gráfico</h2>
+  <ul id="ativos">
+    <li class="ticker" data-s="PETR4">PETR4</li>
+    <li class="ticker" data-s="VALE3">VALE3</li>
+    <li class="ticker" data-s="ITUB4">ITUB4</li>
+    <li class="ticker" data-s="BBDC4">BBDC4</li>
+    <li class="ticker" data-s="ABEV3">ABEV3</li>
+  </ul>
+  <strong id="ativo">PETR4</strong>
+  <div id="grafico"><canvas width="600" height="200"></canvas></div>
+  <button class="intervalo" data-i="1m">1 min</button>
+  <button class="intervalo" data-i="5m">5 min</button>
+  <button class="intervalo" data-i="1d">Diário</button>
+
+  <h2>Busca e favoritos</h2>
+  <input id="busca" type="text"><ul id="sugestoes"></ul>
+  <button id="fav-add">Favoritar</button><button id="fav-rem">Desfavoritar</button><ul id="favoritos"></ul>
+
+  <h2>Telas</h2>
+  <nav><a class="menu-item" data-t="cotacoes">Cotações</a><a class="menu-item" data-t="noticias">Notícias</a><a class="menu-item" data-t="carteira">Carteira</a></nav>
+  <section id="conteudo"></section>
+  <button id="abrir-detalhe">Detalhes</button>
+
+  <h2>Lista grande</h2>
+  <div id="lista-grande" style="height:300px;overflow:auto"><table><tbody></tbody></table></div>
+
+  <h2>Tabela</h2>
+  <table id="tabela"><thead><tr><th class="ordenar" data-c="0">Ativo</th><th class="ordenar" data-c="1">Preço</th></tr></thead><tbody></tbody></table>
+  <input id="filtro" type="text">
+  <div id="erro-conexao" hidden>Sem conexão</div>
+  <!-- Oculto: um campo de senha visível faria a detecção de sessão expirada (fase 4) pedir login de novo.
+       O clique seguro e a recusa de digitar em senha checam o elemento antes de agir, então funcionam mesmo oculto. -->
+  <form id="form-senha" hidden><input type="password" id="senha"><button id="alterar" type="button">Alterar</button></form>
   <script src="/app.js"></script>
 </body>
 </html>

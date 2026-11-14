@@ -16,7 +16,7 @@ export interface BrokerScenarioOption { id: string; label: string; fields: strin
 export interface BrokerFieldOption {
   name: string;
   label: string;
-  type: 'text' | 'number' | 'checkbox';
+  type: 'text' | 'number' | 'checkbox' | 'lines'; // 'lines': uma linha por item (seletores podem ter vírgula)
   placeholder?: string;
   hint?: string;
 }
@@ -33,6 +33,41 @@ const BROKER_SCENARIOS: BrokerScenarioOption[] = [
     id: 'broker-book', label: 'Livro de ofertas e negócios',
     fields: ['bookSelector', 'tradesSelector', 'rowSelector', 'observeSeconds', 'sampleIntervalSeconds', 'firstQuoteTimeoutSeconds'],
   },
+  // Fase 6 — cenários de interação
+  {
+    id: 'broker-ticker-switch', label: 'Troca de ativos',
+    fields: ['tickerSelector', 'chartSelector', 'symbolSelector', 'iterations', 'leakThresholdMB', 'firstQuoteTimeoutSeconds'],
+  },
+  {
+    id: 'broker-chart-interval', label: 'Troca de intervalo do gráfico',
+    fields: ['intervalSelectors', 'chartSelector', 'iterations', 'leakThresholdMB', 'firstQuoteTimeoutSeconds'],
+  },
+  {
+    id: 'broker-search', label: 'Busca de ativo',
+    fields: ['searchInputSelector', 'searchQuery', 'suggestionsSelector', 'suggestionItemSelector', 'iterations', 'leakThresholdMB'],
+  },
+  {
+    id: 'broker-favorites', label: 'Lista de favoritos',
+    fields: ['favoriteAddSelector', 'favoriteRemoveSelector', 'favoritesListSelector', 'iterations', 'leakThresholdMB'],
+  },
+  { id: 'broker-navigation', label: 'Navegação entre telas', fields: ['screenSelectors', 'contentSelector', 'iterations', 'leakThresholdMB'] },
+  {
+    id: 'broker-details', label: 'Abrir e fechar detalhes',
+    fields: ['detailsOpenSelector', 'detailsCloseSelector', 'detailsSelector', 'iterations', 'leakThresholdMB'],
+  },
+  {
+    id: 'broker-big-list', label: 'Lista grande',
+    fields: ['listSelector', 'rowSelector', 'scrollSteps', 'scrollStepPx', 'firstQuoteTimeoutSeconds'],
+  },
+  {
+    id: 'broker-sort-filter', label: 'Ordenação e filtro',
+    fields: ['sortSelectors', 'tableSelector', 'filterInputSelector', 'filterText', 'iterations', 'leakThresholdMB'],
+  },
+  {
+    id: 'broker-network-drop', label: 'Queda e volta da rede',
+    fields: ['priceSelector', 'wsUrlFilter', 'offlineSeconds', 'errorSelector', 'repeats', 'firstQuoteTimeoutSeconds'],
+  },
+  { id: 'broker-resize', label: 'Redimensionamento', fields: ['viewports', 'iterations'] },
 ];
 
 const BROKER_FIELDS: BrokerFieldOption[] = [
@@ -47,11 +82,46 @@ const BROKER_FIELDS: BrokerFieldOption[] = [
   { name: 'firstQuoteTimeoutSeconds', label: 'Espera pela primeira cotação (s)', type: 'number' },
   { name: 'repeats', label: 'Repetições', type: 'number' },
   { name: 'captureTrace', label: 'Detalhar tarefas longas (trace)', type: 'checkbox' },
+  // Fase 6
+  { name: 'tickerSelector', label: 'Seletor dos ativos (lista)', type: 'text', placeholder: '.ticker' },
+  { name: 'chartSelector', label: 'Seletor do gráfico', type: 'text', placeholder: '#grafico' },
+  { name: 'symbolSelector', label: 'Seletor do código do ativo (opcional)', type: 'text', placeholder: '#ativo' },
+  { name: 'intervalSelectors', label: 'Seletores de intervalo (um por linha)', type: 'lines' },
+  { name: 'searchInputSelector', label: 'Seletor do campo de busca', type: 'text', placeholder: '#busca' },
+  { name: 'searchQuery', label: 'Texto da busca', type: 'text', placeholder: 'PETR' },
+  { name: 'suggestionsSelector', label: 'Seletor da área de sugestões', type: 'text' },
+  { name: 'suggestionItemSelector', label: 'Seletor de uma sugestão (opcional)', type: 'text' },
+  { name: 'favoriteAddSelector', label: 'Seletor de adicionar favorito', type: 'text' },
+  { name: 'favoriteRemoveSelector', label: 'Seletor de remover favorito', type: 'text' },
+  { name: 'favoritesListSelector', label: 'Seletor da lista de favoritos (opcional)', type: 'text', placeholder: 'body' },
+  { name: 'screenSelectors', label: 'Seletores das telas do menu (um por linha)', type: 'lines' },
+  { name: 'contentSelector', label: 'Seletor da área de conteúdo', type: 'text' },
+  { name: 'detailsOpenSelector', label: 'Seletor que abre os detalhes', type: 'text' },
+  { name: 'detailsCloseSelector', label: 'Seletor que fecha os detalhes', type: 'text' },
+  { name: 'detailsSelector', label: 'Seletor do painel de detalhes', type: 'text' },
+  { name: 'listSelector', label: 'Seletor da lista grande', type: 'text' },
+  { name: 'scrollSteps', label: 'Passos de rolagem', type: 'number' },
+  { name: 'scrollStepPx', label: 'Pixels por passo', type: 'number' },
+  { name: 'sortSelectors', label: 'Seletores de ordenação (um por linha)', type: 'lines' },
+  { name: 'tableSelector', label: 'Seletor da tabela', type: 'text' },
+  { name: 'filterInputSelector', label: 'Seletor do campo de filtro (opcional)', type: 'text' },
+  { name: 'filterText', label: 'Texto do filtro (opcional)', type: 'text' },
+  { name: 'offlineSeconds', label: 'Tempo sem rede (s)', type: 'number' },
+  { name: 'errorSelector', label: 'Seletor do aviso de erro (opcional)', type: 'text' },
+  { name: 'viewports', label: 'Tamanhos de janela (um por linha, ex.: 1366x768)', type: 'lines', placeholder: '1366x768' },
+  { name: 'iterations', label: 'Repetições da interação', type: 'number' },
+  { name: 'leakThresholdMB', label: 'Limite (MB por repetição)', type: 'number' },
 ];
 
 const BROKER_DEFAULTS: Record<string, BrokerValue> = {
   priceSelector: '', wsUrlFilter: '', readySelector: '', bookSelector: '', tradesSelector: '', rowSelector: 'tr',
   observeSeconds: 120, sampleIntervalSeconds: 10, firstQuoteTimeoutSeconds: 30, repeats: 3, captureTrace: false,
+  tickerSelector: '', chartSelector: '', symbolSelector: '', intervalSelectors: '', searchInputSelector: '',
+  searchQuery: '', suggestionsSelector: '', suggestionItemSelector: '', favoriteAddSelector: '',
+  favoriteRemoveSelector: '', favoritesListSelector: '', screenSelectors: '', contentSelector: '',
+  detailsOpenSelector: '', detailsCloseSelector: '', detailsSelector: '', listSelector: '', scrollSteps: 30,
+  scrollStepPx: 600, sortSelectors: '', tableSelector: '', filterInputSelector: '', filterText: '',
+  offlineSeconds: 5, errorSelector: '', viewports: '', iterations: 10, leakThresholdMB: 0.1,
 };
 
 @Component({
@@ -147,11 +217,15 @@ export class AppComponent implements OnInit, OnDestroy {
     const brokerIds = this.selectedBrokerScenarios().map((s) => s.id);
     if (brokerIds.length > 0) {
       scenarios.push(...brokerIds);
-      const broker: Record<string, string | number | boolean> = {};
+      const broker: Record<string, string | number | boolean | string[]> = {};
       for (const field of this.visibleBrokerFields()) {
         const value = this.form.broker[field.name];
         if (value === null || value === undefined) continue;
-        if (typeof value === 'string') {
+        if (field.type === 'lines') {
+          // Uma linha por item; vazio não é enviado (o backend aplica o padrão).
+          const items = String(value).split('\n').map((v) => v.trim()).filter((v) => v);
+          if (items.length) broker[field.name] = items;
+        } else if (typeof value === 'string') {
           if (value.trim()) broker[field.name] = value.trim();
         } else {
           broker[field.name] = value;
@@ -223,6 +297,12 @@ export class AppComponent implements OnInit, OnDestroy {
 
   seriesPoints(series: ResultSeries): string {
     return chartPoints(series.points.map((p) => p.y));
+  }
+
+  // Texto (ex.: tamanho da janela) aparece como está; número passa por fmt.
+  cell(value: number | string | null | undefined): string {
+    if (typeof value === 'number') return fmt(value, 2);
+    return value === null || value === undefined ? '—' : value;
   }
 
   scenarioLabel(id: string): string {

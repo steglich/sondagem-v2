@@ -27,3 +27,10 @@ export function linearSlope(points) {
   }
   return den === 0 ? null : num / den;
 }
+
+// Percentil `p` (0 a 1) pelo método do índice mais próximo; null sem números.
+export function percentile(values, p) {
+  const sorted = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  const n = sorted.length;
+  return n ? sorted[Math.min(n - 1, Math.floor(p * n))] : null;
+}
