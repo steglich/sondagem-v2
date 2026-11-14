@@ -10,6 +10,9 @@
       <label class="check">
         <input data-testid="require-login" name="requireLogin" type="checkbox" [(ngModel)]="form.requireLogin"> Exige login
       </label>
+      <label>Padrão de URL de login (opcional)
+        <input data-testid="login-url-pattern" name="loginUrlPattern" type="text" [(ngModel)]="form.loginUrlPattern" placeholder="/login">
+      </label>
 
       <fieldset>
         <legend>Testes</legend>
@@ -49,6 +52,9 @@
       <h2>Execução</h2>
       <p class="url">{{ run.url }}</p>
       <span class="badge" [class]="'badge ' + run.status" data-testid="status">{{ statusLabels[run.status] }}</span>
+      @if (isActive(run.status)) {
+        <button data-testid="cancel" type="button" class="secondary" (click)="cancel()">Cancelar</button>
+      }
       @if (run.status === 'failed' && run.error) {
         <p class="error" data-testid="run-error">{{ run.error }}</p>
       }
@@ -58,7 +64,9 @@
       }
 
       @if (run.results.load; as load) {
-        <h3>Carregamento</h3>
+        <h3>Carregamento
+          @if (load.partial) { <span class="partial" data-testid="partial-load">Resultado parcial</span> }
+        </h3>
         <table data-testid="load-table">
           <thead>
             <tr><th>#</th><th>TTFB (ms)</th><th>FCP (ms)</th><th>DOMContentLoaded (ms)</th><th>Load (ms)</th><th>Heap (MB)</th><th>Nós DOM</th></tr>
@@ -83,7 +91,9 @@
       }
 
       @if (run.results.leak; as leak) {
-        <h3>Vazamento de memória</h3>
+        <h3>Vazamento de memória
+          @if (leak.partial) { <span class="partial" data-testid="partial-leak">Resultado parcial</span> }
+        </h3>
         <p>Ação: <code>{{ leak.actionSelector }}</code> · Limite: {{ fmt(leak.thresholdMB, 3) }} MB por ação ·
           Inclinação: <strong data-testid="leak-slope">{{ fmt(leak.slopeMBPerIteration, 4) }}</strong> MB por ação</p>
         @if (leak.verdict) {
@@ -113,14 +123,71 @@
     </section>
   }
 
+  @if (comparison(); as cmp) {
+    <section class="card" data-testid="compare-panel">
+      <div class="card-header">
+        <h2>Comparação</h2>
+        <button type="button" class="secondary" (click)="comparison.set(null)">Fechar</button>
+      </div>
+      <p class="url">{{ cmp.a.url }}</p>
+      <p>A (antes): {{ cmp.a.createdAt | date: 'dd/MM/yyyy HH:mm' }} · B (depois): {{ cmp.b.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+      @for (w of cmp.warnings; track w) {
+        <p class="warning" data-testid="compare-warning">{{ w }}</p>
+      }
+
+      @if (cmp.diff.load; as load) {
+        <h3>Carregamento (medianas)</h3>
+        <table data-testid="compare-load">
+          <thead><tr><th>Métrica</th><th>A</th><th>B</th><th>Variação</th></tr></thead>
+          <tbody>
+            @for (key of loadMetricKeys; track key) {
+              <tr>
+                <td>{{ loadMetricLabels[key] }}</td>
+                <td>{{ fmt(load[key].a, key === 'heapMB' ? 3 : key === 'domNodes' ? 0 : 1) }}</td>
+                <td>{{ fmt(load[key].b, key === 'heapMB' ? 3 : key === 'domNodes' ? 0 : 1) }}</td>
+                <td>{{ fmtPct(load[key].deltaPct) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (cmp.diff.leak; as leak) {
+        <h3>Vazamento de memória</h3>
+        <div data-testid="compare-leak">
+          <p>Inclinação A: <strong>{{ fmt(leak.slopeA, 4) }}</strong> MB por ação ·
+            Inclinação B: <strong>{{ fmt(leak.slopeB, 4) }}</strong> MB por ação ·
+            Diferença: <strong>{{ fmt(leak.slopeDeltaMBPerIteration, 4) }}</strong> MB por ação</p>
+          <p>Veredito A: {{ leak.verdictA ? verdictLabels[leak.verdictA] : '—' }} ·
+            Veredito B: {{ leak.verdictB ? verdictLabels[leak.verdictB] : '—' }}</p>
+        </div>
+      }
+
+      @if (comparePoints(); as pts) {
+        <svg class="chart" viewBox="0 0 600 200" role="img" aria-label="Heap por ação, A e B" data-testid="compare-chart">
+          <polyline [attr.points]="pts.a" fill="none" stroke="#6b7280" stroke-width="2" />
+          <polyline [attr.points]="pts.b" fill="none" stroke="#1d4ed8" stroke-width="2" />
+        </svg>
+        <p class="legend"><span class="swatch a"></span> A (antes) <span class="swatch b"></span> B (depois)</p>
+      }
+    </section>
+  }
+
   <section class="card">
     <h2>Histórico</h2>
     @if (history().length === 0) {
       <p data-testid="history-empty">Nenhuma execução ainda.</p>
     } @else {
+      <button data-testid="compare" type="button" class="secondary" [disabled]="selected().length !== 2" (click)="compare()">Comparar</button>
       <ul class="history" data-testid="history">
         @for (item of history(); track item.id) {
           <li>
+            @if (item.status === 'done') {
+              <input data-testid="compare-check" type="checkbox" aria-label="Selecionar para comparar"
+                [checked]="selected().includes(item.id)" (change)="toggleSelected(item.id)">
+            } @else {
+              <span class="check-spacer"></span>
+            }
             <button type="button" class="link" data-testid="history-item" (click)="open(item.id)">
               <span class="badge" [class]="'badge ' + item.status">{{ statusLabels[item.status] }}</span>
               {{ item.url }} — {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}

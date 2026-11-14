@@ -13,7 +13,7 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 ## Situação do projeto
 
-As **fases 1, 2 e 3 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host e a interface web em Angular (veja [Como usar](#como-usar)). As fases 4 a 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
+As **fases 1 a 4 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host, interface web em Angular, cancelamento, detecção de sessão expirada e comparação entre execuções (veja [Como usar](#como-usar)). As fases 5 e 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
 
 | Fase | Change | O que entrega |
 | --- | --- | --- |
@@ -131,7 +131,7 @@ Liste o histórico, da execução mais recente para a mais antiga:
 curl -s http://localhost:3000/api/runs
 ```
 
-A execução passa por `queued`, `running` (e `waiting_login`, quando pede login) e termina em `done` ou `failed` (com a mensagem em `error`). O resultado fica em `results.load`: as medições em `samples` e a mediana em `median` (`ttfbMs`, `fcpMs`, `domContentLoadedMs`, `loadMs`, `heapMB`, `domNodes`).
+A execução passa por `queued`, `running` (e `waiting_login`, quando pede login) e termina em `done`, `failed` (com a mensagem em `error`) ou `cancelled` (quando você cancela). O resultado fica em `results.load`: as medições em `samples` e a mediana em `median` (`ttfbMs`, `fcpMs`, `domContentLoadedMs`, `loadMs`, `heapMB`, `domNodes`).
 
 ### Campos do `POST /api/runs`
 
@@ -144,6 +144,7 @@ A execução passa por `queued`, `running` (e `waiting_login`, quando pede login
 | `actionSelector` | sim, com `leak` | — | Seletor CSS do elemento clicado a cada ação (teste `leak`) |
 | `leakThresholdMB` | não | `0.1` | Número maior que 0 e até 1000: limite de MB retidos por ação (teste `leak`) |
 | `requireLogin` | não | `false` | `true` abre uma janela para você fazer login antes dos testes |
+| `loginUrlPattern` | não | — | Texto de até 200 caracteres que aparece na URL da tela de login (ex.: `/login`); ajuda a detectar sessão expirada |
 
 ### Teste de vazamento
 
@@ -169,7 +170,34 @@ A rota responde `204` quando aceita, `409` se a execução não está aguardando
 
 - O login **exige ambiente gráfico** (no WSL2, o WSLg).
 - **`backend/data/sessions/` contém cookies de autenticação.** Não copie nem compartilhe esses arquivos e use **só contas de teste**. O Sondagem nunca recebe nem digita senhas: o login é sempre feito por você na janela.
-- Se a sessão expirar, a execução mede a tela de login; crie a execução de novo com `requireLogin: true`.
+
+### Sessão expirada
+
+Em execuções que usam sessão (com `requireLogin` ou com sessão salva para o host), o Sondagem verifica depois de cada navegação e depois de cada ação do vazamento se caiu na tela de login. Há duas verificações: a URL contém `loginUrlPattern` (sem diferenciar maiúsculas) ou existe um campo de senha visível na página. Execuções sem sessão não são verificadas, para que uma página pública com campo de senha possa ser medida.
+
+Ao detectar, a medição em curso é descartada, a execução volta a `waiting_login` e a janela de login abre de novo. Depois da confirmação, a sessão nova é salva e a medição é repetida; o teste de vazamento recomeça da primeira ação. São permitidas no máximo 2 reautenticações por execução. Se a página continuar pedindo login, ou se a janela for fechada ou o tempo esgotar, a execução termina em `failed` com um erro que começa com "Sessão expirada".
+
+### Cancelar uma execução
+
+Pela tela, use o botão "Cancelar" do painel (aparece enquanto a execução está na fila, executando ou aguardando login). Pela API (troque `<id>`):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:3000/api/runs/<id>/cancel
+```
+
+Responde `202` quando a execução estava ativa, `409` se ela já terminou e `404` se o id não existe. A execução termina em `cancelled`; as medições feitas antes ficam salvas e o teste interrompido recebe `partial: true` ("Resultado parcial" na tela). Cancelar durante o login fecha a janela e não mexe na sessão salva.
+
+### Comparar duas execuções
+
+Pela tela: no histórico, marque duas execuções concluídas da mesma URL e clique em "Comparar". A mais antiga é A (antes) e a mais recente é B (depois). O painel mostra as medianas lado a lado com a variação percentual, as inclinações do vazamento e sua diferença, os dois gráficos de heap sobrepostos na mesma escala e um aviso para cada diferença de configuração.
+
+Pela API (troque `<idA>` e `<idB>`):
+
+```bash
+curl -s "http://localhost:3000/api/runs/compare?a=<idA>&b=<idB>"
+```
+
+Responde `200` com `a`, `b`, `diff` e `warnings`; `400` quando falta `a` ou `b`, quando os ids são iguais ou quando as URLs são diferentes; `404` se algum id não existe; e `409` se alguma das execuções não está em `done`.
 
 ## Como implementar uma fase
 

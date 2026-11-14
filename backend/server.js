@@ -3,6 +3,7 @@ import cors from 'cors';
 import { pathToFileURL } from 'node:url';
 import * as runner from './runner.js';
 import { validateRunRequest } from './lib/validation.js';
+import { compareRuns } from './lib/compare.js';
 
 export const app = express();
 app.use(cors({ origin: 'http://localhost:4200' }));
@@ -18,6 +19,25 @@ app.get('/api/runs', (req, res) => {
   res.json(runner.listRuns());
 });
 
+// Precisa vir antes de GET /api/runs/:id, senão "compare" é tratado como id.
+app.get('/api/runs/compare', (req, res) => {
+  const { a, b } = req.query;
+  if (typeof a !== 'string' || typeof b !== 'string' || !a || !b) {
+    return res.status(400).json({ error: 'Informe os parâmetros a e b.' });
+  }
+  if (a === b) return res.status(400).json({ error: 'Escolha duas execuções diferentes.' });
+  const runA = runner.getRun(a);
+  const runB = runner.getRun(b);
+  if (!runA || !runB) return res.status(404).json({ error: 'Execução não encontrada.' });
+  if (runA.status !== 'done' || runB.status !== 'done') {
+    return res.status(409).json({ error: 'Só é possível comparar execuções concluídas.' });
+  }
+  if (runA.url !== runB.url) {
+    return res.status(400).json({ error: 'As execuções são de URLs diferentes.' });
+  }
+  res.json(compareRuns(runA, runB));
+});
+
 app.get('/api/runs/:id', (req, res) => {
   const run = runner.getRun(req.params.id);
   if (!run) return res.status(404).json({ error: 'Execução não encontrada.' });
@@ -31,6 +51,13 @@ app.post('/api/runs/:id/continue', (req, res) => {
     return res.status(409).json({ error: 'A execução não está aguardando login.' });
   }
   res.status(204).end();
+});
+
+app.post('/api/runs/:id/cancel', (req, res) => {
+  const outcome = runner.cancelRun(req.params.id);
+  if (outcome === 'not_found') return res.status(404).json({ error: 'Execução não encontrada.' });
+  if (outcome === 'not_active') return res.status(409).json({ error: 'A execução já terminou.' });
+  res.status(202).json(runner.getRun(req.params.id));
 });
 
 app.use('/api', (req, res) => {

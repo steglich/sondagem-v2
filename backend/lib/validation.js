@@ -1,4 +1,5 @@
 import { SCENARIOS } from '../scenarios/index.js';
+import { textField } from './fields.js';
 
 const fail = (error) => ({ ok: false, error });
 
@@ -27,6 +28,8 @@ export function validateRunRequest(body) {
   if (body.requireLogin !== undefined && typeof body.requireLogin !== 'boolean') {
     return fail('O campo requireLogin deve ser true ou false.');
   }
+  const pattern = textField(body.loginUrlPattern, { label: 'O padrão de URL de login', maxLength: 200 });
+  if (pattern.error) return fail(pattern.error);
   const scenarios = Object.keys(SCENARIOS).filter((id) => body.scenarios.includes(id));
   const config = {};
   for (const id of scenarios) {
@@ -34,6 +37,7 @@ export function validateRunRequest(body) {
     if (r.error) return fail(r.error);
     Object.assign(config, r.config);
   }
+  config.loginUrlPattern = pattern.value; // texto ou null
   return {
     ok: true,
     value: { url: parsed.href, requireLogin: body.requireLogin === true, scenarios, config },

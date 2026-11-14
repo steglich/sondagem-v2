@@ -4,10 +4,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rename
 import { dirname, join } from 'node:path';
 import { dataDir } from './lib/paths.js';
 import { sessionPath } from './lib/sessions.js';
+import { CancelledError, SessionExpiredError, throwIfAborted, sleep } from './lib/abort.js';
+import { looksLikeLogin } from './lib/session-check.js';
 import { SCENARIOS } from './scenarios/index.js';
 
 const ACTIVE = ['queued', 'running', 'waiting_login'];
 const runs = new Map();
+const controllers = new Map(); // id -> AbortController (só existe enquanto a execução está ativa)
+const MAX_REAUTH = 2;
 let queue = Promise.resolve();
 
 function runsDir() {
@@ -68,6 +72,7 @@ export function createRun(value) {
   };
   runs.set(run.id, run);
   saveRun(run);
+  controllers.set(run.id, new AbortController());
   queue = queue.then(() => executeRun(run)).catch((err) => console.error(err));
   return run;
 }
@@ -93,11 +98,28 @@ export function continueRun(id) {
   return 'ok';
 }
 
-async function loginGate(run) {
+// Retorna 'not_found', 'not_active' ou 'ok'.
+export function cancelRun(id) {
+  const run = runs.get(id);
+  if (!run) return 'not_found';
+  if (!ACTIVE.includes(run.status)) return 'not_active';
+  if (run.status === 'queued') {
+    log(run, 'warn', 'Execução cancelada antes de começar.');
+    setStatus(run, 'cancelled');
+  }
+  const controller = controllers.get(id);
+  if (controller) controller.abort();
+  return 'ok';
+}
+
+async function loginGate(run, signal) {
+  throwIfAborted(signal);
   // SONDAGEM_LOGIN_HEADLESS=true existe SÓ para os testes automatizados.
   const headless = process.env.SONDAGEM_LOGIN_HEADLESS === 'true';
   const timeoutMs = Number(process.env.SONDAGEM_LOGIN_TIMEOUT_MS) || 10 * 60 * 1000;
   const browser = await chromium.launch({ headless });
+  const closeLogin = () => browser.close().catch(() => {});
+  signal.addEventListener('abort', closeLogin);
   let timer = null;
   try {
     const context = await browser.newContext();
@@ -109,6 +131,7 @@ async function loginGate(run) {
       page.once('close', closed);
       browser.once('disconnected', closed);
       timer = setTimeout(() => reject(new Error('Tempo de login esgotado.')), timeoutMs);
+      signal.addEventListener('abort', () => reject(new CancelledError()), { once: true });
     });
     setStatus(run, 'waiting_login');
     log(run, 'info', 'Aguardando login: entre na janela aberta e depois confirme para continuar.');
@@ -122,6 +145,7 @@ async function loginGate(run) {
   } finally {
     clearTimeout(timer);
     pendingLogins.delete(run.id);
+    signal.removeEventListener('abort', closeLogin);
     await browser.close().catch(() => {});
   }
 }
@@ -132,39 +156,93 @@ export function whenIdle() {
 }
 
 async function executeRun(run) {
+  const controller = controllers.get(run.id);
+  const signal = controller.signal;
+  if (run.status === 'cancelled') { // cancelada enquanto estava na fila
+    controllers.delete(run.id);
+    return;
+  }
   let browser = null;
+  let currentScenario = null;
+  let reauthCount = 0;
+  // Fechar o navegador faz qualquer operação do Playwright em andamento falhar na hora.
+  const closeOnAbort = () => {
+    if (browser) browser.close().catch(() => {});
+  };
+  signal.addEventListener('abort', closeOnAbort);
   try {
     setStatus(run, 'running');
     log(run, 'info', 'Execução iniciada.');
-    if (run.requireLogin) await loginGate(run);
+    if (run.requireLogin) await loginGate(run, signal);
+    throwIfAborted(signal);
     const sessionFile = sessionPath(run.url);
-    const hasSession = existsSync(sessionFile);
-    if (hasSession) log(run, 'info', `Usando a sessão salva de ${new URL(run.url).host}.`);
+    if (existsSync(sessionFile)) log(run, 'info', `Usando a sessão salva de ${new URL(run.url).host}.`);
     browser = await chromium.launch({ headless: process.env.SONDAGEM_HEADLESS !== 'false' });
+    throwIfAborted(signal); // o cancelamento pode ter chegado durante o launch
     const ctx = {
       run,
       config: run.config,
       browser,
-      newContext: (extra = {}) =>
-        browser.newContext({ ...(hasSession ? { storageState: sessionFile } : {}), ...extra }),
+      signal,
       log: (level, message) => log(run, level, message),
       setResult: (id, value) => {
         run.results[id] = value;
         saveRun(run);
       },
+      // Lê o arquivo de sessão a cada chamada: depois de uma reautenticação ele muda.
+      newContext: (extra = {}) =>
+        browser.newContext({ ...(existsSync(sessionFile) ? { storageState: sessionFile } : {}), ...extra }),
+      checkpoint: () => throwIfAborted(signal),
+      sleep: (ms) => sleep(ms, signal),
+      checkSession: async (page) => {
+        if (!run.requireLogin && !existsSync(sessionFile)) return; // execução sem sessão: não verifica
+        if (await looksLikeLogin(page, run.config.loginUrlPattern)) throw new SessionExpiredError();
+      },
+      withReauth: async (fn) => {
+        for (;;) {
+          try {
+            return await fn();
+          } catch (err) {
+            if (!(err instanceof SessionExpiredError) || signal.aborted) throw err;
+            if (reauthCount >= MAX_REAUTH) {
+              throw new Error(`Sessão expirada: o login foi refeito ${MAX_REAUTH} vezes e a página continua pedindo login.`);
+            }
+            reauthCount++;
+            log(run, 'warn', 'Sessão expirada: é preciso fazer login de novo na janela que vai abrir.');
+            try {
+              await loginGate(run, signal);
+            } catch (loginErr) {
+              if (signal.aborted) throw loginErr;
+              throw new Error(`Sessão expirada: ${loginErr.message}`);
+            }
+          }
+        }
+      },
     };
     for (const id of run.scenarios) {
+      throwIfAborted(signal);
+      currentScenario = id;
       log(run, 'info', `Teste "${id}" iniciado.`);
       await SCENARIOS[id].run(ctx);
       log(run, 'info', `Teste "${id}" concluído.`);
+      currentScenario = null;
     }
     setStatus(run, 'done');
     log(run, 'info', 'Execução concluída.');
   } catch (err) {
-    run.error = err && err.message ? err.message : String(err);
-    log(run, 'error', `Falha: ${run.error}`);
-    setStatus(run, 'failed');
+    if (signal.aborted) {
+      // Qualquer erro depois do abort (inclusive "browser closed") é tratado como cancelamento.
+      if (currentScenario && run.results[currentScenario]) run.results[currentScenario].partial = true;
+      log(run, 'warn', 'Execução cancelada.');
+      setStatus(run, 'cancelled');
+    } else {
+      run.error = err && err.message ? err.message : String(err);
+      log(run, 'error', `Falha: ${run.error}`);
+      setStatus(run, 'failed');
+    }
   } finally {
+    signal.removeEventListener('abort', closeOnAbort);
+    controllers.delete(run.id);
     if (browser) await browser.close().catch(() => {});
   }
 }

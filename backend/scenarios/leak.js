@@ -34,35 +34,42 @@ export default {
   },
   async run(ctx) {
     const { leakIterations, actionSelector, leakThresholdMB } = ctx.config;
-    const result = {
-      actionSelector, samples: [], slopeMBPerIteration: null, thresholdMB: leakThresholdMB, verdict: null,
-    };
-    const context = await ctx.newContext();
-    try {
-      const page = await context.newPage();
-      const cdp = await context.newCDPSession(page);
-      await cdp.send('Performance.enable');
-      await cdp.send('HeapProfiler.enable');
-      await page.goto(ctx.run.url, { waitUntil: 'load', timeout: 60000 }); // única navegação do teste
-      await page.waitForTimeout(1000);
-      for (let i = 1; i <= leakIterations; i++) {
-        try {
-          await page.click(actionSelector, { timeout: 10000 });
-        } catch {
-          throw new Error(`Não foi possível clicar em "${actionSelector}" na ação ${i}: elemento não encontrado ou não clicável.`);
+    await ctx.withReauth(async () => {
+      // Recomeça do zero a cada tentativa: depois de um novo login o heap é outro.
+      const result = {
+        actionSelector, samples: [], slopeMBPerIteration: null, thresholdMB: leakThresholdMB, verdict: null,
+      };
+      const context = await ctx.newContext();
+      try {
+        const page = await context.newPage();
+        const cdp = await context.newCDPSession(page);
+        await cdp.send('Performance.enable');
+        await cdp.send('HeapProfiler.enable');
+        await page.goto(ctx.run.url, { waitUntil: 'load', timeout: 60000 }); // única navegação do teste
+        await ctx.checkSession(page);
+        await ctx.sleep(1000);
+        for (let i = 1; i <= leakIterations; i++) {
+          ctx.checkpoint();
+          try {
+            await page.click(actionSelector, { timeout: 10000 });
+          } catch (err) {
+            if (ctx.signal.aborted) throw err;
+            throw new Error(`Não foi possível clicar em "${actionSelector}" na ação ${i}: elemento não encontrado ou não clicável.`);
+          }
+          await ctx.sleep(800);
+          await ctx.checkSession(page); // a ação pode ter levado à tela de login
+          await cdp.send('HeapProfiler.collectGarbage');
+          result.samples.push({ iteration: i, heapMB: await readHeapMB(cdp) });
+          result.slopeMBPerIteration = round(
+            linearSlope(result.samples.map((s) => ({ x: s.iteration, y: s.heapMB }))), 4);
+          ctx.setResult('leak', result);
+          ctx.log('info', `Vazamento ${i}/${leakIterations}: heap ${result.samples[i - 1].heapMB} MB.`);
         }
-        await page.waitForTimeout(800);
-        await cdp.send('HeapProfiler.collectGarbage');
-        result.samples.push({ iteration: i, heapMB: await readHeapMB(cdp) });
-        result.slopeMBPerIteration = round(
-          linearSlope(result.samples.map((s) => ({ x: s.iteration, y: s.heapMB }))), 4);
+        result.verdict = result.slopeMBPerIteration > leakThresholdMB ? 'suspect' : 'ok';
         ctx.setResult('leak', result);
-        ctx.log('info', `Vazamento ${i}/${leakIterations}: heap ${result.samples[i - 1].heapMB} MB.`);
+      } finally {
+        await context.close().catch(() => {});
       }
-      result.verdict = result.slopeMBPerIteration > leakThresholdMB ? 'suspect' : 'ok';
-      ctx.setResult('leak', result);
-    } finally {
-      await context.close();
-    }
+    });
   },
 };

@@ -4,6 +4,7 @@ export const STATUS_LABELS: Record<string, string> = {
   waiting_login: 'Aguardando login',
   done: 'Concluída',
   failed: 'Falhou',
+  cancelled: 'Cancelada',
 };
 
 export const SCENARIO_LABELS: Record<string, string> = {
@@ -15,6 +16,17 @@ export const VERDICT_LABELS: Record<string, string> = {
   suspect: 'Suspeita de vazamento',
   ok: 'Sem crescimento relevante',
 };
+
+export const LOAD_METRIC_LABELS: Record<string, string> = {
+  ttfbMs: 'TTFB (ms)',
+  fcpMs: 'FCP (ms)',
+  domContentLoadedMs: 'DOMContentLoaded (ms)',
+  loadMs: 'Load (ms)',
+  heapMB: 'Heap (MB)',
+  domNodes: 'Nós DOM',
+};
+
+export const LOAD_METRIC_KEYS = Object.keys(LOAD_METRIC_LABELS);
 
 // Número em pt-BR com até `digits` casas; '—' para null/undefined.
 export function fmt(value: number | null | undefined, digits = 1): string {

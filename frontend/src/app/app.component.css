@@ -153,3 +153,62 @@ td:first-child {
   margin-left: 6px;
   color: #6b7280;
 }
+
+.badge.cancelled { background: #374151; }
+
+button.secondary {
+  margin-left: 8px;
+  padding: 4px 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2937;
+  font: inherit;
+  cursor: pointer;
+}
+
+.warning {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.partial {
+  color: #b45309;
+  font-style: italic;
+  font-size: 14px;
+  font-weight: normal;
+  margin-left: 8px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.history li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.check-spacer {
+  display: inline-block;
+  width: 13px;
+}
+[data-testid='compare'] {
+  margin: 0 0 8px;
+}
+
+.legend {
+  font-size: 13px;
+}
+.swatch {
+  display: inline-block;
+  width: 16px;
+  height: 3px;
+  vertical-align: middle;
+}
+.swatch.a { background: #6b7280; }
+.swatch.b { background: #1d4ed8; margin-left: 12px; }

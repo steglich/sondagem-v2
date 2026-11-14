@@ -20,6 +20,7 @@ async function measureOnce(ctx, index) {
     const cdp = await context.newCDPSession(page);
     await cdp.send('Performance.enable');
     await page.goto(ctx.run.url, { waitUntil: 'load', timeout: 60000 });
+    await ctx.checkSession(page);
     // loadEventEnd só é preenchido depois que o evento load termina.
     await page.waitForFunction(() => {
       const nav = performance.getEntriesByType('navigation')[0];
@@ -52,7 +53,7 @@ async function measureOnce(ctx, index) {
       domNodes: metric('Nodes'),
     };
   } finally {
-    await context.close();
+    await context.close().catch(() => {});
   }
 }
 
@@ -67,7 +68,8 @@ export default {
     const total = ctx.config.loadRepeats;
     const result = { samples: [], median: null };
     for (let i = 1; i <= total; i++) {
-      const sample = await measureOnce(ctx, i);
+      ctx.checkpoint();
+      const sample = await ctx.withReauth(() => measureOnce(ctx, i));
       result.samples.push(sample);
       result.median = computeMedian(result.samples);
       ctx.setResult('load', result);

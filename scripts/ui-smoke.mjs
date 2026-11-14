@@ -62,6 +62,51 @@ async function main() {
   const status = (await tid('status').innerText()).trim();
   if (status !== 'Concluída') return fail(`após abrir pelo histórico o status é "${status}".`);
 
+  const waitStatus = (text, timeout) => page.waitForFunction(
+    (t) => document.querySelector('[data-testid=status]')?.textContent?.trim() === t,
+    text,
+    { timeout },
+  );
+
+  // Cancelamento.
+  await tid('url').fill('http://localhost:4200/');
+  await tid('load-repeats').fill('10');
+  await tid('submit').click();
+  try {
+    await waitStatus('Executando', 30000);
+  } catch {
+    return fail('a execução de 10 repetições não chegou a "Executando".');
+  }
+  await tid('cancel').click();
+  try {
+    await waitStatus('Cancelada', 30000);
+  } catch {
+    return fail('a execução não chegou a "Cancelada" depois de clicar em Cancelar.');
+  }
+  if ((await tid('cancel').count()) !== 0) return fail('o botão Cancelar continua visível.');
+
+  // Comparação.
+  await tid('load-repeats').fill('2');
+  await tid('submit').click();
+  try {
+    await waitStatus('Concluída', 90000);
+  } catch {
+    return fail('a execução para comparar não chegou a "Concluída".');
+  }
+  await page.waitForTimeout(1000); // o histórico é recarregado ao fim do acompanhamento
+  if ((await tid('compare-check').count()) < 2) return fail('menos de 2 execuções concluídas no histórico.');
+  await tid('compare-check').nth(0).check();
+  await tid('compare-check').nth(1).check();
+  await tid('compare').click();
+  try {
+    await tid('compare-panel').waitFor({ timeout: 10000 });
+  } catch {
+    return fail('o painel de comparação não apareceu.');
+  }
+  if ((await tid('compare-load').count()) !== 1) return fail('tabela de comparação do carregamento não encontrada.');
+  const warnings = await tid('compare-warning').count();
+  if (warnings !== 0) return fail(`a comparação mostrou ${warnings} aviso(s), esperava nenhum.`);
+
   await browser.close();
   console.log('OK');
   process.exit(0);

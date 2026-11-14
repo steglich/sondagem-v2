@@ -57,7 +57,25 @@ test('pedido válido aplica padrões', () => {
       url: 'https://example.com/',
       requireLogin: false,
       scenarios: ['load'],
-      config: { loadRepeats: 3 },
+      config: { loadRepeats: 3, loginUrlPattern: null },
     },
   });
+});
+
+test('loginUrlPattern ausente fica null', () => {
+  const r = validateRunRequest({ url: 'https://example.com', scenarios: ['load'] });
+  assert.equal(r.value.config.loginUrlPattern, null);
+});
+
+test('loginUrlPattern texto é guardado sem espaços nas pontas', () => {
+  const r = validateRunRequest({ url: 'https://example.com', scenarios: ['load'], loginUrlPattern: ' /login ' });
+  assert.equal(r.ok, true);
+  assert.equal(r.value.config.loginUrlPattern, '/login');
+});
+
+test('loginUrlPattern número é recusado', () => {
+  expectError(
+    { url: 'https://example.com', scenarios: ['load'], loginUrlPattern: 123 },
+    'O padrão de URL de login deve ser um texto de até 200 caracteres.',
+  );
 });
