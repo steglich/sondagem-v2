@@ -13,7 +13,7 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 ## Situação do projeto
 
-A **fase 1 está implementada**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta) e o teste de carregamento (`load`). Ainda não há interface; a API é usada por HTTP (veja [Como usar](#como-usar)). As fases 2 a 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
+As **fases 1 e 2 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`) e login sob demanda com sessão salva por host. Ainda não há interface; a API é usada por HTTP (veja [Como usar](#como-usar)). As fases 3 a 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
 
 | Fase | Change | O que entrega |
 | --- | --- | --- |
@@ -109,7 +109,45 @@ Liste o histórico, da execução mais recente para a mais antiga:
 curl -s http://localhost:3000/api/runs
 ```
 
-A execução passa por `queued`, `running` e termina em `done` ou `failed` (com a mensagem em `error`). O resultado fica em `results.load`: as medições em `samples` e a mediana em `median` (`ttfbMs`, `fcpMs`, `domContentLoadedMs`, `loadMs`, `heapMB`, `domNodes`).
+A execução passa por `queued`, `running` (e `waiting_login`, quando pede login) e termina em `done` ou `failed` (com a mensagem em `error`). O resultado fica em `results.load`: as medições em `samples` e a mediana em `median` (`ttfbMs`, `fcpMs`, `domContentLoadedMs`, `loadMs`, `heapMB`, `domNodes`).
+
+### Campos do `POST /api/runs`
+
+| Campo | Obrigatório | Padrão | Regra |
+| --- | --- | --- | --- |
+| `url` | sim | — | URL `http://` ou `https://` |
+| `scenarios` | sim | — | Lista com `load` e/ou `leak` |
+| `loadRepeats` | não | `3` | Inteiro de 1 a 10 (teste `load`) |
+| `leakIterations` | não | `10` | Inteiro de 3 a 50: quantas vezes a ação é repetida (teste `leak`) |
+| `actionSelector` | sim, com `leak` | — | Seletor CSS do elemento clicado a cada ação (teste `leak`) |
+| `leakThresholdMB` | não | `0.1` | Número maior que 0 e até 1000: limite de MB retidos por ação (teste `leak`) |
+| `requireLogin` | não | `false` | `true` abre uma janela para você fazer login antes dos testes |
+
+### Teste de vazamento
+
+O teste abre a página uma vez e clica em `actionSelector` repetidas vezes, sem recarregar. Depois de cada clique, força a coleta de lixo e lê o heap. O resultado fica em `results.leak`: `samples`, a inclinação `slopeMBPerIteration` (MB retidos por ação) e `verdict` (`suspect` quando a inclinação passa de `leakThresholdMB`, senão `ok`).
+
+```bash
+curl -s -X POST http://localhost:3000/api/runs -H "content-type: application/json" -d '{"url":"https://example.com","scenarios":["leak"],"actionSelector":"p","leakIterations":3}'
+```
+
+Escolha uma ação que devolva a página ao mesmo estado (abrir e fechar algo, alternar um estado); uma ação que só acumula conteúdo gera falso positivo.
+
+**Como calibrar o limite:** rode o teste numa versão da aplicação considerada saudável (a linha de base), anote a `slopeMBPerIteration` e use 10 vezes esse valor como `leakThresholdMB`, com piso de 0,1.
+
+### Login sob demanda
+
+Com `"requireLogin": true`, antes dos testes abre uma janela do Chromium na URL e a execução fica em `waiting_login`. Faça o login nessa janela e confirme (troque `<id>`):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:3000/api/runs/<id>/continue
+```
+
+A rota responde `204` quando aceita, `409` se a execução não está aguardando login e `404` se o id não existe. A janela fecha, a sessão (cookies e armazenamento local) é salva em `backend/data/sessions/<host>.json` e passa a ser usada automaticamente nas próximas execuções do mesmo host, mesmo sem `requireLogin`. A espera tem limite de 10 minutos; fechar a janela antes de confirmar faz a execução falhar.
+
+- O login **exige ambiente gráfico** (no WSL2, o WSLg).
+- **`backend/data/sessions/` contém cookies de autenticação.** Não copie nem compartilhe esses arquivos e use **só contas de teste**. O Sondagem nunca recebe nem digita senhas: o login é sempre feito por você na janela.
+- Se a sessão expirar, a execução mede a tela de login; crie a execução de novo com `requireLogin: true`.
 
 ## Como implementar uma fase
 

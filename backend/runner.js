@@ -1,11 +1,12 @@
 import { chromium } from 'playwright';
 import { randomUUID } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
-import { join } from 'node:path';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync, renameSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { dataDir } from './lib/paths.js';
+import { sessionPath } from './lib/sessions.js';
 import { SCENARIOS } from './scenarios/index.js';
 
-const ACTIVE = ['queued', 'running'];
+const ACTIVE = ['queued', 'running', 'waiting_login'];
 const runs = new Map();
 let queue = Promise.resolve();
 
@@ -81,6 +82,50 @@ export function listRuns() {
     .map(({ id, url, status, createdAt, scenarios }) => ({ id, url, status, createdAt, scenarios }));
 }
 
+const pendingLogins = new Map(); // id da execução -> { resolve }
+
+// Retorna 'not_found', 'not_waiting' ou 'ok'.
+export function continueRun(id) {
+  if (!runs.has(id)) return 'not_found';
+  const pending = pendingLogins.get(id);
+  if (!pending) return 'not_waiting';
+  pending.resolve();
+  return 'ok';
+}
+
+async function loginGate(run) {
+  // SONDAGEM_LOGIN_HEADLESS=true existe SÓ para os testes automatizados.
+  const headless = process.env.SONDAGEM_LOGIN_HEADLESS === 'true';
+  const timeoutMs = Number(process.env.SONDAGEM_LOGIN_TIMEOUT_MS) || 10 * 60 * 1000;
+  const browser = await chromium.launch({ headless });
+  let timer = null;
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(run.url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    const confirmed = new Promise((resolve, reject) => {
+      const closed = () => reject(new Error('A janela de login foi fechada antes da confirmação.'));
+      pendingLogins.set(run.id, { resolve });
+      page.once('close', closed);
+      browser.once('disconnected', closed);
+      timer = setTimeout(() => reject(new Error('Tempo de login esgotado.')), timeoutMs);
+    });
+    setStatus(run, 'waiting_login');
+    log(run, 'info', 'Aguardando login: entre na janela aberta e depois confirme para continuar.');
+    await confirmed;
+    const file = sessionPath(run.url);
+    mkdirSync(dirname(file), { recursive: true });
+    await context.storageState({ path: `${file}.tmp` });
+    renameSync(`${file}.tmp`, file); // só substitui a sessão antiga depois de gravar a nova inteira
+    log(run, 'info', `Sessão salva para ${new URL(run.url).host}.`);
+    setStatus(run, 'running');
+  } finally {
+    clearTimeout(timer);
+    pendingLogins.delete(run.id);
+    await browser.close().catch(() => {});
+  }
+}
+
 // Usada pelos testes para esperar a fila esvaziar.
 export function whenIdle() {
   return queue;
@@ -91,12 +136,17 @@ async function executeRun(run) {
   try {
     setStatus(run, 'running');
     log(run, 'info', 'Execução iniciada.');
+    if (run.requireLogin) await loginGate(run);
+    const sessionFile = sessionPath(run.url);
+    const hasSession = existsSync(sessionFile);
+    if (hasSession) log(run, 'info', `Usando a sessão salva de ${new URL(run.url).host}.`);
     browser = await chromium.launch({ headless: process.env.SONDAGEM_HEADLESS !== 'false' });
     const ctx = {
       run,
       config: run.config,
       browser,
-      newContext: (extra = {}) => browser.newContext({ ...extra }),
+      newContext: (extra = {}) =>
+        browser.newContext({ ...(hasSession ? { storageState: sessionFile } : {}), ...extra }),
       log: (level, message) => log(run, level, message),
       setResult: (id, value) => {
         run.results[id] = value;

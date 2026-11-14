@@ -24,6 +24,15 @@ app.get('/api/runs/:id', (req, res) => {
   res.json(run);
 });
 
+app.post('/api/runs/:id/continue', (req, res) => {
+  const outcome = runner.continueRun(req.params.id);
+  if (outcome === 'not_found') return res.status(404).json({ error: 'Execução não encontrada.' });
+  if (outcome === 'not_waiting') {
+    return res.status(409).json({ error: 'A execução não está aguardando login.' });
+  }
+  res.status(204).end();
+});
+
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Rota não encontrada.' });
 });

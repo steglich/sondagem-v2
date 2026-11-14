@@ -12,3 +12,18 @@ export function round(value, decimals) {
   const f = 10 ** decimals;
   return Math.round(value * f) / f;
 }
+
+// points: [{ x, y }]. Retorna a inclinação por mínimos quadrados, ou null com menos de 2 pontos.
+export function linearSlope(points) {
+  const n = points.length;
+  if (n < 2) return null;
+  const meanX = points.reduce((s, p) => s + p.x, 0) / n;
+  const meanY = points.reduce((s, p) => s + p.y, 0) / n;
+  let num = 0;
+  let den = 0;
+  for (const p of points) {
+    num += (p.x - meanX) * (p.y - meanY);
+    den += (p.x - meanX) ** 2;
+  }
+  return den === 0 ? null : num / den;
+}
