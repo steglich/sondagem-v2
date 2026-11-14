@@ -1,0 +1,134 @@
+<main class="page">
+  <h1>Sondagem</h1>
+
+  <section class="card">
+    <h2>Nova verificação</h2>
+    <form (ngSubmit)="submit()">
+      <label>URL
+        <input data-testid="url" name="url" type="url" [(ngModel)]="form.url" placeholder="https://exemplo.com" required>
+      </label>
+      <label class="check">
+        <input data-testid="require-login" name="requireLogin" type="checkbox" [(ngModel)]="form.requireLogin"> Exige login
+      </label>
+
+      <fieldset>
+        <legend>Testes</legend>
+        <label class="check">
+          <input data-testid="scenario-load" name="load" type="checkbox" [(ngModel)]="form.load"> Carregamento
+        </label>
+        @if (form.load) {
+          <label>Repetições (1 a 10)
+            <input data-testid="load-repeats" name="loadRepeats" type="number" min="1" max="10" [(ngModel)]="form.loadRepeats">
+          </label>
+        }
+        <label class="check">
+          <input data-testid="scenario-leak" name="leak" type="checkbox" [(ngModel)]="form.leak"> Vazamento de memória
+        </label>
+        @if (form.leak) {
+          <label>Ações (3 a 50)
+            <input data-testid="leak-iterations" name="leakIterations" type="number" min="3" max="50" [(ngModel)]="form.leakIterations">
+          </label>
+          <label>Seletor CSS da ação
+            <input data-testid="action-selector" name="actionSelector" type="text" [(ngModel)]="form.actionSelector" placeholder="#abrir-modal">
+          </label>
+          <label>Limite (MB por ação)
+            <input data-testid="leak-threshold" name="leakThresholdMB" type="number" step="0.01" min="0" [(ngModel)]="form.leakThresholdMB">
+          </label>
+        }
+      </fieldset>
+
+      <button data-testid="submit" type="submit" [disabled]="submitting()">Executar</button>
+    </form>
+    @if (error(); as message) {
+      <p class="error" data-testid="error">{{ message }}</p>
+    }
+  </section>
+
+  @if (current(); as run) {
+    <section class="card" data-testid="panel">
+      <h2>Execução</h2>
+      <p class="url">{{ run.url }}</p>
+      <span class="badge" [class]="'badge ' + run.status" data-testid="status">{{ statusLabels[run.status] }}</span>
+      @if (run.status === 'failed' && run.error) {
+        <p class="error" data-testid="run-error">{{ run.error }}</p>
+      }
+      @if (run.status === 'waiting_login') {
+        <p>Faça login na janela do navegador que abriu e depois confirme.</p>
+        <button data-testid="continue-login" type="button" (click)="continueLogin()">Já fiz login, continuar</button>
+      }
+
+      @if (run.results.load; as load) {
+        <h3>Carregamento</h3>
+        <table data-testid="load-table">
+          <thead>
+            <tr><th>#</th><th>TTFB (ms)</th><th>FCP (ms)</th><th>DOMContentLoaded (ms)</th><th>Load (ms)</th><th>Heap (MB)</th><th>Nós DOM</th></tr>
+          </thead>
+          <tbody>
+            @for (s of load.samples; track s.index) {
+              <tr data-testid="load-row">
+                <td>{{ s.index }}</td><td>{{ fmt(s.ttfbMs) }}</td><td>{{ fmt(s.fcpMs) }}</td>
+                <td>{{ fmt(s.domContentLoadedMs) }}</td><td>{{ fmt(s.loadMs) }}</td>
+                <td>{{ fmt(s.heapMB, 3) }}</td><td>{{ fmt(s.domNodes, 0) }}</td>
+              </tr>
+            }
+            @if (load.median; as m) {
+              <tr class="median" data-testid="load-median">
+                <td>Mediana</td><td>{{ fmt(m.ttfbMs) }}</td><td>{{ fmt(m.fcpMs) }}</td>
+                <td>{{ fmt(m.domContentLoadedMs) }}</td><td>{{ fmt(m.loadMs) }}</td>
+                <td>{{ fmt(m.heapMB, 3) }}</td><td>{{ fmt(m.domNodes, 0) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (run.results.leak; as leak) {
+        <h3>Vazamento de memória</h3>
+        <p>Ação: <code>{{ leak.actionSelector }}</code> · Limite: {{ fmt(leak.thresholdMB, 3) }} MB por ação ·
+          Inclinação: <strong data-testid="leak-slope">{{ fmt(leak.slopeMBPerIteration, 4) }}</strong> MB por ação</p>
+        @if (leak.verdict) {
+          <p class="verdict" [class]="'verdict ' + leak.verdict" data-testid="leak-verdict">{{ verdictLabels[leak.verdict] }}</p>
+        }
+        @if (leakPoints()) {
+          <svg class="chart" viewBox="0 0 600 200" role="img" aria-label="Heap por ação" data-testid="leak-chart">
+            <polyline [attr.points]="leakPoints()" fill="none" stroke="currentColor" stroke-width="2" />
+          </svg>
+        }
+        <table data-testid="leak-table">
+          <thead><tr><th>Ação</th><th>Heap (MB)</th></tr></thead>
+          <tbody>
+            @for (s of leak.samples; track s.iteration) {
+              <tr><td>{{ s.iteration }}</td><td>{{ fmt(s.heapMB, 3) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <h3>Log</h3>
+      <ul class="log" data-testid="log">
+        @for (entry of run.logs; track $index) {
+          <li [class]="entry.level"><time>{{ entry.at | date: 'HH:mm:ss' }}</time> {{ entry.message }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="card">
+    <h2>Histórico</h2>
+    @if (history().length === 0) {
+      <p data-testid="history-empty">Nenhuma execução ainda.</p>
+    } @else {
+      <ul class="history" data-testid="history">
+        @for (item of history(); track item.id) {
+          <li>
+            <button type="button" class="link" data-testid="history-item" (click)="open(item.id)">
+              <span class="badge" [class]="'badge ' + item.status">{{ statusLabels[item.status] }}</span>
+              {{ item.url }} — {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+              @for (s of item.scenarios; track s) { <small>{{ scenarioLabels[s] || s }}</small> }
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</main>

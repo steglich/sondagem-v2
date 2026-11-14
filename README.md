@@ -13,7 +13,7 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 ## Situação do projeto
 
-As **fases 1 e 2 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`) e login sob demanda com sessão salva por host. Ainda não há interface; a API é usada por HTTP (veja [Como usar](#como-usar)). As fases 3 a 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
+As **fases 1, 2 e 3 estão implementadas**: monorepo, API de execuções (criação, validação, fila, persistência, listagem e consulta), teste de carregamento (`load`), teste de vazamento de memória (`leak`), login sob demanda com sessão salva por host e a interface web em Angular (veja [Como usar](#como-usar)). As fases 4 a 6 seguem planejadas. A construção foi dividida em seis fases, cada uma descrita como uma change do [OpenSpec](https://github.com/Fission-AI/OpenSpec) em [`openspec/changes/`](openspec/changes/), com proposta, especificações, design e lista de tarefas.
 
 | Fase | Change | O que entrega |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ As **fases 1 e 2 estão implementadas**: monorepo, API de execuções (criação
 
 As fases são implementadas e arquivadas uma por vez, nessa ordem. O documento que deu origem ao plano é [`openspec/Sondagem — documentação de construção.md`](openspec/Sondagem%20—%20documentação%20de%20construção.md).
 
-## Arquitetura planejada
+## Arquitetura
 
 Duas partes independentes que se comunicam por HTTP, num monorepo com workspaces do npm e Turborepo:
 
@@ -69,14 +69,36 @@ O segundo comando baixa o Chromium do Playwright e instala as bibliotecas do sis
 
 Rode o `npm install` sempre na raiz; rodá-lo dentro de `backend/` ou `frontend/` gera arquivos de lock separados.
 
+### Subir tudo
+
+```bash
+npm run dev
+```
+
+Sobe a API em `http://localhost:3000` e a interface em **http://localhost:4200**. Abra a interface no navegador, informe a URL, marque os testes e clique em "Executar"; o painel acompanha a execução a cada segundo e o histórico lista as anteriores. Quando a execução pede login, faça o login na janela que abrir e clique em "Já fiz login, continuar".
+
+A interface fala com a API pelo endereço `API_URL` em `frontend/src/app/api.service.ts`; troque ali se a porta da API mudar.
+
 ### Comandos
 
 | Comando | O que faz |
 | --- | --- |
-| `npm run dev` | Sobe a API em `http://localhost:3000` e a reinicia quando um arquivo do backend muda (a interface, na porta 4200, entra na fase 3) |
-| `npm run check` | Verifica a sintaxe de todos os `.js` do backend |
-| `npm test` | Roda os testes automatizados (abre o Chromium em modo sem interface) |
-| `npm run build` | Nesta fase, igual ao `check` (o backend não gera artefatos) |
+| `npm run dev` | Sobe a API (porta 3000, reinicia quando um arquivo do backend muda) e a interface (porta 4200) em paralelo |
+| `npm run check` | Verifica a sintaxe de todos os `.js` do backend e compila o frontend (`ng build`) |
+| `npm test` | Roda os testes automatizados do backend (abre o Chromium em modo sem interface) |
+| `npm run build` | Gera o build do frontend em `frontend/dist/` (no backend, igual ao `check`) |
+
+### Teste de fumaça da interface
+
+Com `npm run dev` rodando em outro terminal:
+
+```bash
+node scripts/ui-smoke.mjs
+```
+
+O script abre a interface com o Playwright, confere a mensagem de erro sem testes marcados, cria uma execução de carregamento, espera "Concluída" e confere tabela, log e histórico. Imprime `OK` quando tudo passa.
+
+O Angular CLI 18 avisa que o Node 24 não é oficialmente suportado; o aviso não impede o build. Se algum comando do Angular falhar por versão do Node, use o Node 22 LTS.
 
 ### Variáveis de ambiente
 
