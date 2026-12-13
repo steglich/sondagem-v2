@@ -26,6 +26,19 @@ O foco é a experiência de quem acompanha cotações, gráficos e tabelas em um
 
 As fases são implementadas e arquivadas uma por vez, nessa ordem. O documento que deu origem ao plano é [`openspec/Sondagem — documentação de construção.md`](openspec/Sondagem%20—%20documentação%20de%20construção.md).
 
+## Aplicativo desktop (em construção)
+
+A change [`monitoramento-por-extensao`](openspec/changes/monitoramento-por-extensao/) troca o Playwright por uma extensão do Chrome e um aplicativo Tauri. Até a etapa 10 dela, o aplicativo só abre a interface Angular e responde ao comando `get_status`.
+
+Pré-requisitos (WSL2/Linux): Rust estável (`rustup`), WebKitGTK 4.1 (`libwebkit2gtk-4.1-dev`), e no WSL2 o WSLg para abrir a janela.
+
+```bash
+npm install          # sempre na raiz
+npm run app          # abre a janela em modo de desenvolvimento (sobe o ng serve sozinho)
+npx tauri build --no-bundle   # gera src-tauri/target/release/sondagem
+npm run test:rust    # só os testes Rust; `npm test` roda JS e Rust
+```
+
 ## Arquitetura
 
 Duas partes independentes que se comunicam por HTTP, num monorepo com workspaces do npm e Turborepo:

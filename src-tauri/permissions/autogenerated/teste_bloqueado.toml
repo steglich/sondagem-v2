@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-teste-bloqueado"
+description = "Enables the teste_bloqueado command without any pre-configured scope."
+commands.allow = ["teste_bloqueado"]
+
+[[permission]]
+identifier = "deny-teste-bloqueado"
+description = "Denies the teste_bloqueado command without any pre-configured scope."
+commands.deny = ["teste_bloqueado"]

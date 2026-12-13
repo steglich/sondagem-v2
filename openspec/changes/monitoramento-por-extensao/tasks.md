@@ -13,11 +13,11 @@
 
 ## 1. Angular dentro do Tauri (1 dia)
 
-- [ ] 1.1 Criar `src-tauri/` (Tauri v2) com `tauri.conf.json` apontando para `../frontend/dist/frontend/browser` e `http://localhost:4200`; acrescentar `@tauri-apps/cli`, `@tauri-apps/api`, o script `app` e `target` no `.gitignore`. Verificação: `npm run app` abre a janela com a interface e `git status` não lista `target`.
-- [ ] 1.2 Adotar rotas com `withHashLocation()`, movendo o componente atual para a rota `execucoes` (design D13). Verificação: `npm run dev` continua criando execuções pelo navegador e `node scripts/ui-smoke.mjs` passa com as adaptações necessárias.
-- [ ] 1.3 Configurar a CSP, desligar `inlineCritical` e declarar comandos em `build.rs` e `capabilities/default.json` (design D13). Verificação: `npx tauri build --no-bundle` gera um executável que abre com estilos e sem erro de CSP no console.
-- [ ] 1.4 Criar `monitor.service.ts` e o comando `get_status`, devolvendo a versão do aplicativo. Verificação: a versão aparece na janela; chamar um comando não liberado é recusado.
-- [ ] 1.5 Incluir `cargo test` em `npm test` e documentar `npm run app` e os pré-requisitos no README. Verificação: `npm test` roda os testes JS e Rust e termina com código 0.
+- [x] 1.1 Criar `src-tauri/` (Tauri v2) com `tauri.conf.json` apontando para `../frontend/dist/frontend/browser` e `http://localhost:4200`; acrescentar `@tauri-apps/cli`, `@tauri-apps/api`, o script `app` e `target` no `.gitignore`. Verificação: `npm run app` abre a janela com a interface e `git status` não lista `target`.
+- [x] 1.2 Adotar rotas com `withHashLocation()`, movendo o componente atual para a rota `execucoes` (design D13). Verificação: `npm run dev` continua criando execuções pelo navegador e `node scripts/ui-smoke.mjs` passa com as adaptações necessárias.
+- [x] 1.3 Configurar a CSP, desligar `inlineCritical` e declarar comandos em `build.rs` e `capabilities/default.json` (design D13). Verificação: `npx tauri build --no-bundle` gera um executável que abre com estilos e sem erro de CSP no console.
+- [x] 1.4 Criar `monitor.service.ts` e o comando `get_status`, devolvendo a versão do aplicativo. Verificação: a versão aparece na janela; chamar um comando não liberado é recusado.
+- [x] 1.5 Incluir `cargo test` em `npm test` e documentar `npm run app` e os pré-requisitos no README. Verificação: `npm test` roda os testes JS e Rust e termina com código 0.
 
 **Aceite:** o Angular carrega na janela, no build de produção, e um comando Rust responde.
 

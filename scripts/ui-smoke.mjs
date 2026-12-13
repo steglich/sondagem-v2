@@ -1,7 +1,7 @@
 // Teste de fumaça da interface. Pré-condição: `npm run dev` rodando (API em 3000, interface em 4200).
 import { chromium } from 'playwright';
 
-const UI_URL = 'http://localhost:4200';
+const UI_URL = 'http://localhost:4200/#/execucoes';
 let browser;
 
 function fail(message) {
