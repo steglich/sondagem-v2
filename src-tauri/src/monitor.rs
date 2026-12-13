@@ -1,7 +1,10 @@
 //! Núcleo do monitoramento: pareamento, servidor e avisos. Não importa `tauri`; a camada
 //! de comandos só repassa o que está aqui (design D9).
 
+use crate::clock::{Clock, RelogioSistema};
+use crate::ingest::{Ingest, Motivo, Registro, RegistroStderr};
 use crate::pairing::Pairing;
+use crate::store::Store;
 use crate::server::{self, origem_da_extensao, ServerConfig, ServerEvent, ServerHandle, StartError, EXTENSION_ID, PORTA_PADRAO};
 use serde::Serialize;
 use std::io;
@@ -32,6 +35,7 @@ pub struct Monitor {
     versao: String,
     porta: u16,
     pairing: Arc<Pairing>,
+    ingest: Arc<Ingest>,
     servidor: Option<ServerHandle>,
     avisos: Vec<Aviso>,
     eventos: broadcast::Sender<ServerEvent>,
@@ -72,14 +76,27 @@ impl Monitor {
     /// Sobe o pareamento e o servidor. Porta ocupada ou configuração ruim viram avisos:
     /// o aplicativo continua aberto para o usuário ver a mensagem.
     pub async fn iniciar(dir: &Path, versao: &str) -> io::Result<Self> {
+        Self::iniciar_com(dir, versao, Arc::new(RelogioSistema), Arc::new(RegistroStderr)).await
+    }
+
+    /// Como `iniciar`, com relógio e destino do log escolhidos (os testes injetam os seus).
+    pub async fn iniciar_com(
+        dir: &Path,
+        versao: &str,
+        relogio: Arc<dyn Clock>,
+        registro: Arc<dyn Registro>,
+    ) -> io::Result<Self> {
         let pairing = Arc::new(Pairing::carregar(dir)?);
+        let ingest = Arc::new(Ingest::novo(Store::abrir(&dir.join("monitor"))?, relogio, registro));
         let (porta, aviso_config) = ler_porta(dir);
         let mut avisos: Vec<Aviso> = aviso_config.into_iter().collect();
+        // Antes de abrir a porta: nenhuma sessão nova disputa com a recuperação.
+        avisos.extend(ingest.recuperar().into_iter().map(|mensagem| Aviso { codigo: "recuperacao".into(), mensagem }));
         let (eventos, _) = broadcast::channel(64);
 
         let mut config = ServerConfig::nova(origem_da_extensao(EXTENSION_ID), versao.to_string());
         config.porta = porta;
-        let servidor = match server::iniciar(config, pairing.clone(), eventos.clone()).await {
+        let servidor = match server::iniciar(config, pairing.clone(), ingest.clone(), eventos.clone()).await {
             Ok(s) => Some(s),
             Err(StartError::PortaOcupada(p)) => {
                 avisos.push(Aviso {
@@ -100,7 +117,7 @@ impl Monitor {
                 None
             }
         };
-        Ok(Self { versao: versao.to_string(), porta, pairing, servidor, avisos, eventos })
+        Ok(Self { versao: versao.to_string(), porta, pairing, ingest, servidor, avisos, eventos })
     }
 
     pub fn status(&self) -> Status {
@@ -115,6 +132,17 @@ impl Monitor {
 
     pub fn pairing(&self) -> &Arc<Pairing> {
         &self.pairing
+    }
+
+    pub fn ingest(&self) -> &Arc<Ingest> {
+        &self.ingest
+    }
+
+    /// Gera um código novo. Antes, encerra com relatório todas as sessões abertas (mesmo as
+    /// sem conexão); depois o pareamento avança e as conexões existentes caem.
+    pub fn regenerar_codigo(&self) -> io::Result<String> {
+        self.ingest.encerrar_todas(Motivo::PairingRegenerated);
+        self.pairing.regenerar()
     }
 
     pub fn assinar(&self) -> broadcast::Receiver<ServerEvent> {

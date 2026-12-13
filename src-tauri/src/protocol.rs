@@ -161,6 +161,20 @@ pub enum Event {
     Dropped(Dropped),
 }
 
+impl Event {
+    /// Milissegundos desde o início da sessão.
+    pub fn t(&self) -> f64 {
+        match self {
+            Self::Sample(e) => e.t,
+            Self::Navigation(e) => e.t,
+            Self::Gc(e) => e.t,
+            Self::Action(e) => e.t,
+            Self::Status(e) => e.t,
+            Self::Dropped(e) => e.t,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct Sample {

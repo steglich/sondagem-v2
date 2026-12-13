@@ -1,7 +1,11 @@
+pub mod clock;
+pub mod ingest;
 pub mod monitor;
 pub mod pairing;
 pub mod protocol;
 pub mod server;
+pub mod state;
+pub mod store;
 
 use monitor::{Monitor, Status};
 use std::sync::Arc;
@@ -22,7 +26,7 @@ fn get_pairing_code(monitor: Estado) -> String {
 /// Cria um código novo. As conexões abertas caem e a interface é avisada pelo evento.
 #[tauri::command]
 fn regenerate_pairing_code(monitor: Estado) -> Result<String, String> {
-    monitor.pairing().regenerar().map_err(|_| "Não foi possível gravar o novo código.".to_string())
+    monitor.regenerar_codigo().map_err(|_| "Não foi possível gravar o novo código.".to_string())
 }
 
 pub fn run() {

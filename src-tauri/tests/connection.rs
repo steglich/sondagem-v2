@@ -2,7 +2,10 @@
 
 use futures_util::{SinkExt, StreamExt};
 use serde_json::{json, Value};
+use sondagem_lib::clock::RelogioSistema;
+use sondagem_lib::ingest::{Ingest, RegistroStderr};
 use sondagem_lib::pairing::Pairing;
+use sondagem_lib::store::Store;
 use sondagem_lib::server::{self, ServerConfig, ServerEvent, ServerHandle, ATRASO_ERRO, PRAZO_HELLO};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -26,11 +29,16 @@ struct Ambiente {
 async fn subir(prazo_hello: Duration) -> Ambiente {
     let dir = tempfile::tempdir().unwrap();
     let pairing = Arc::new(Pairing::carregar(dir.path()).unwrap());
+    let ingest = Arc::new(Ingest::novo(
+        Store::abrir(&dir.path().join("monitor")).unwrap(),
+        Arc::new(RelogioSistema),
+        Arc::new(RegistroStderr),
+    ));
     let (tx, eventos) = broadcast::channel(16);
     let mut config = ServerConfig::nova(ORIGEM.to_string(), "9.9.9".to_string());
     config.porta = 0; // porta livre: nunca a 47823
     config.prazo_hello = prazo_hello;
-    let servidor = server::iniciar(config, pairing.clone(), tx).await.unwrap();
+    let servidor = server::iniciar(config, pairing.clone(), ingest, tx).await.unwrap();
     Ambiente { servidor, pairing, eventos, _dir: dir }
 }
 

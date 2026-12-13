@@ -33,11 +33,11 @@
 
 ## 3. Sessão e gravação (2 dias)
 
-- [ ] 3.1 Implementar `state.rs` e `ingest.rs`: `session.start`, `batch`, `ack`, duplicata, limite de 200.000 eventos. Verificação: `cargo test ingest` cobre cada limite, texto em campo numérico e lote reenviado.
-- [ ] 3.2 Implementar `store.rs` (design D10). Verificação: `cargo test store` cobre última linha cortada, gravação antes do `ack`, gravação atômica e recusa de `../x` como identificador.
-- [ ] 3.3 Implementar `session.stop` com relatório mínimo (identificação, duração e contagens) e o encerramento ao regenerar o código. Verificação: um cliente de teste envia 120 amostras em lotes, recebe `report.ready`, e o disco tem 120 linhas e o relatório.
-- [ ] 3.4 Encerrar com `interrupted`, ao abrir, as sessões que ficaram abertas, e apagar as encerradas há mais de 30 dias. Verificação: testes com relógio injetado cobrem 29 e 31 dias e uma sessão aberta.
-- [ ] 3.5 Escrever o teste de privacidade: enviar CPF, saldo e query em campos extras, rótulos inválidos, caminho e host. Verificação: nenhum arquivo da pasta de dados nem o log contém os textos.
+- [x] 3.1 Implementar `state.rs` e `ingest.rs`: `session.start`, `batch`, `ack`, duplicata, limite de 200.000 eventos. Verificação: `cargo test ingest` cobre cada limite, texto em campo numérico e lote reenviado.
+- [x] 3.2 Implementar `store.rs` (design D10). Verificação: `cargo test store` cobre última linha cortada, gravação antes do `ack`, gravação atômica e recusa de `../x` como identificador.
+- [x] 3.3 Implementar `session.stop` com relatório mínimo (identificação, duração e contagens) e o encerramento ao regenerar o código. Verificação: um cliente de teste envia 120 amostras em lotes, recebe `report.ready`, e o disco tem 120 linhas e o relatório.
+- [x] 3.4 Encerrar com `interrupted`, ao abrir, as sessões que ficaram abertas, e apagar as encerradas há mais de 30 dias. Verificação: testes com relógio injetado cobrem 29 e 31 dias e uma sessão aberta.
+- [x] 3.5 Escrever o teste de privacidade: enviar CPF, saldo e query em campos extras, rótulos inválidos, caminho e host. Verificação: nenhum arquivo da pasta de dados nem o log contém os textos.
 
 **Aceite:** specs `monitor-session-storage` e `monitor-protocol` cobertas, exceto retomada, `timeout` e encerramento pela interface (etapas 8 e 9).
 

@@ -1,6 +1,7 @@
 //! Servidor WebSocket local (design D9). Não importa `tauri`: recebe a configuração, o
 //! pareamento e um canal de avisos, para os testes subirem o servidor sem janela.
 
+use crate::ingest::{Conexao, Ingest};
 use crate::pairing::Pairing;
 use crate::protocol::{parse_client_message, ClientMessage, ErrorCode, ServerMessage, MAX_MESSAGE_BYTES, PROTOCOL_VERSION};
 use axum::extract::ws::{CloseFrame, Message, WebSocket, WebSocketUpgrade};
@@ -60,6 +61,7 @@ pub enum StartError {
 struct Shared {
     config: ServerConfig,
     pairing: Arc<Pairing>,
+    ingest: Arc<Ingest>,
     eventos: broadcast::Sender<ServerEvent>,
     conexoes: AtomicUsize,
 }
@@ -94,6 +96,7 @@ impl Drop for ServerHandle {
 pub async fn iniciar(
     config: ServerConfig,
     pairing: Arc<Pairing>,
+    ingest: Arc<Ingest>,
     eventos: broadcast::Sender<ServerEvent>,
 ) -> Result<ServerHandle, StartError> {
     // Só a interface local: nunca `0.0.0.0`.
@@ -105,7 +108,7 @@ pub async fn iniciar(
         }
     })?;
     let endereco = listener.local_addr().map_err(StartError::Outro)?;
-    let shared = Arc::new(Shared { config, pairing, eventos, conexoes: AtomicUsize::new(0) });
+    let shared = Arc::new(Shared { config, pairing, ingest, eventos, conexoes: AtomicUsize::new(0) });
     let app = Router::new().route("/monitor", get(upgrade)).with_state(shared.clone());
     let tarefa = tokio::spawn(async move {
         let _ = axum::serve(listener, app).await;
@@ -182,6 +185,7 @@ async fn conexao(mut socket: WebSocket, shared: Arc<Shared>) {
     let _ = shared.eventos.send(ServerEvent::ExtensaoConectada);
 
     // 3. Conexão autorizada: lê até fechar ou até o código ser regenerado.
+    let mut sessao = Conexao::default();
     loop {
         tokio::select! {
             _ = geracao.changed() => {
@@ -190,12 +194,14 @@ async fn conexao(mut socket: WebSocket, shared: Arc<Shared>) {
             }
             recebida = socket.recv() => match recebida {
                 Some(Ok(Message::Text(t))) => {
-                    if let Err(e) = parse_client_message(t.as_str()) {
-                        enviar(&mut socket, &ServerMessage::error(e.code)).await;
+                    let resposta = shared.ingest.processar(&mut sessao, t.as_str());
+                    for m in &resposta.mensagens {
+                        enviar(&mut socket, m).await;
+                    }
+                    if resposta.fechar {
                         fechar(&mut socket, 1008).await;
                         break;
                     }
-                    // TODO(etapa 3): sessões, lotes e relatório.
                 }
                 Some(Ok(Message::Close(_))) | None | Some(Err(_)) => break,
                 Some(Ok(_)) => {} // ping/pong e binário: ignorados
