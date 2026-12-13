@@ -23,11 +23,11 @@
 
 ## 2. Servidor e pareamento (2 dias)
 
-- [ ] 2.1 Escrever `fixtures/protocol/` com exemplos válidos e inválidos de todas as mensagens (design D6) e `protocol.rs`. Verificação: `cargo test protocol` aceita todos os válidos e recusa todos os inválidos, incluindo campo extra em cada nível.
-- [ ] 2.2 Implementar `pairing.rs`: gerar, guardar, regenerar e comparar em tempo constante (design D15). Verificação: `cargo test pairing` cobre formato, persistência, código errado e invalidação do anterior.
-- [ ] 2.3 Implementar `server.rs`: `127.0.0.1`, `Origin` exata, limite de 256 KB, prazo de 10 s para `hello` e atraso em erro. Verificação: `src-tauri/tests/connection.rs` cobre `welcome`, `pairing_invalid`, `protocol_mismatch`, 403 para outra origem, outra extensão e sem `Origin`, e mensagem antes do `hello`.
-- [ ] 2.4 Ler a porta de `settings.json` e tratar porta ocupada sem derrubar o aplicativo. Verificação: teste ocupa a porta e confere o aviso em `get_status`.
-- [ ] 2.5 Criar a tela Pareamento com `get_pairing_code`, `regenerate_pairing_code` e o evento `monitor://extension-status`. Verificação: um cliente de teste conecta e a tela passa a "conectado" sem recarregar; regenerar pede confirmação.
+- [x] 2.1 Escrever `fixtures/protocol/` com exemplos válidos e inválidos de todas as mensagens (design D6) e `protocol.rs`. Verificação: `cargo test protocol` aceita todos os válidos e recusa todos os inválidos, incluindo campo extra em cada nível.
+- [x] 2.2 Implementar `pairing.rs`: gerar, guardar, regenerar e comparar em tempo constante (design D15). Verificação: `cargo test pairing` cobre formato, persistência, código errado e invalidação do anterior.
+- [x] 2.3 Implementar `server.rs`: `127.0.0.1`, `Origin` exata, limite de 256 KB, prazo de 10 s para `hello` e atraso em erro. Verificação: `src-tauri/tests/connection.rs` cobre `welcome`, `pairing_invalid`, `protocol_mismatch`, 403 para outra origem, outra extensão e sem `Origin`, e mensagem antes do `hello`.
+- [x] 2.4 Ler a porta de `settings.json` e tratar porta ocupada sem derrubar o aplicativo. Verificação: teste ocupa a porta e confere o aviso em `get_status`.
+- [x] 2.5 Criar a tela Pareamento com `get_pairing_code`, `regenerate_pairing_code` e o evento `monitor://extension-status`. Verificação: um cliente de teste conecta e a tela passa a "conectado" sem recarregar; regenerar pede confirmação.
 
 **Aceite:** specs `extension-pairing` e o requisito "Canal e versão" de `monitor-protocol` cobertos por testes, exceto o encerramento de sessões ao regenerar (etapa 3).
 

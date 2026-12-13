@@ -1,0 +1,53 @@
+{
+  "type": "desconhecidas",
+  "valid": [],
+  "invalid": [
+    {
+      "name": "tipo desconhecido",
+      "code": "invalid_message",
+      "message": {
+        "type": "formatar_disco"
+      }
+    },
+    {
+      "name": "tipo de resposta enviado pelo cliente",
+      "code": "invalid_message",
+      "message": {
+        "type": "ack",
+        "seq": 1
+      }
+    },
+    {
+      "name": "sem tipo",
+      "code": "invalid_message",
+      "message": {
+        "seq": 1
+      }
+    },
+    {
+      "name": "tipo em número",
+      "code": "invalid_message",
+      "message": {
+        "type": 1
+      }
+    },
+    {
+      "name": "lista em vez de objeto",
+      "code": "invalid_message",
+      "message": [
+        1,
+        2
+      ]
+    },
+    {
+      "name": "texto em vez de objeto",
+      "code": "invalid_message",
+      "message": "oi"
+    },
+    {
+      "name": "nulo",
+      "code": "invalid_message",
+      "message": null
+    }
+  ]
+}

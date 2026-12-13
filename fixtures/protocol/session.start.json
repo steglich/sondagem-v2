@@ -1,0 +1,388 @@
+{
+  "type": "session.start",
+  "valid": [
+    {
+      "name": "completo",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "filtro nulo",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": null,
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "rótulo vazio",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "intervalo mínimo",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 500
+        }
+      }
+    },
+    {
+      "name": "intervalo máximo",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 10000
+        }
+      }
+    },
+    {
+      "name": "host local",
+      "message": {
+        "type": "session.start",
+        "host": "127.0.0.1",
+        "urlPath": "/",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "host com espaço",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www exemplo.com",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "host com protocolo",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "https://www.exemplo.com",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "host com porta",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "localhost:4300",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "host vazio",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "host com mais de 253 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.com",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "caminho com query",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/c?x=1",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "caminho com fragmento",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/c#x",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "caminho sem barra",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "caminho com 201 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "rótulo com HTML",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "<b>x</b>",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "rótulo com 81 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "seletor com 201 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "filtro com 201 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sampleIntervalMs": 1000
+        }
+      }
+    },
+    {
+      "name": "intervalo 499",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 499
+        }
+      }
+    },
+    {
+      "name": "intervalo 10001",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 10001
+        }
+      }
+    },
+    {
+      "name": "intervalo em texto",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": "1000"
+        }
+      }
+    },
+    {
+      "name": "intervalo fracionário",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000.5
+        }
+      }
+    },
+    {
+      "name": "sem config",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde"
+      }
+    },
+    {
+      "name": "config com campo extra",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000,
+          "extra": 1
+        }
+      }
+    },
+    {
+      "name": "campo extra",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.start",
+        "host": "www.exemplo-broker.com.br",
+        "urlPath": "/cotacoes",
+        "label": "Home broker — tarde",
+        "config": {
+          "priceSelector": ".cotacao-atual",
+          "wsUrlFilter": "wss://stream.exemplo-broker.com.br",
+          "sampleIntervalMs": 1000
+        },
+        "extra": 1
+      }
+    }
+  ]
+}

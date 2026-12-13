@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-regenerate-pairing-code"
+description = "Enables the regenerate_pairing_code command without any pre-configured scope."
+commands.allow = ["regenerate_pairing_code"]
+
+[[permission]]
+identifier = "deny-regenerate-pairing-code"
+description = "Denies the regenerate_pairing_code command without any pre-configured scope."
+commands.deny = ["regenerate_pairing_code"]

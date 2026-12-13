@@ -1,0 +1,89 @@
+{
+  "type": "session.stop",
+  "valid": [
+    {
+      "name": "user",
+      "message": {
+        "type": "session.stop",
+        "reason": "user"
+      }
+    },
+    {
+      "name": "tab_closed",
+      "message": {
+        "type": "session.stop",
+        "reason": "tab_closed"
+      }
+    },
+    {
+      "name": "detached",
+      "message": {
+        "type": "session.stop",
+        "reason": "detached"
+      }
+    },
+    {
+      "name": "left_domain",
+      "message": {
+        "type": "session.stop",
+        "reason": "left_domain"
+      }
+    },
+    {
+      "name": "connection_lost",
+      "message": {
+        "type": "session.stop",
+        "reason": "connection_lost"
+      }
+    },
+    {
+      "name": "error",
+      "message": {
+        "type": "session.stop",
+        "reason": "error"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "motivo do aplicativo",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.stop",
+        "reason": "app"
+      }
+    },
+    {
+      "name": "motivo timeout",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.stop",
+        "reason": "timeout"
+      }
+    },
+    {
+      "name": "sem motivo",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.stop"
+      }
+    },
+    {
+      "name": "motivo em número",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.stop",
+        "reason": 1
+      }
+    },
+    {
+      "name": "campo extra",
+      "code": "invalid_message",
+      "message": {
+        "type": "session.stop",
+        "reason": "user",
+        "extra": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "type": "hello",
+  "valid": [
+    {
+      "name": "simples",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "com retomada",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0",
+        "resume": {
+          "sessionId": "3f2a9c1e-5b7d-4e21-9a10-0c6f7d8e9a11",
+          "resumeToken": "b7c9e1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e"
+        }
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "versão 2",
+      "code": "protocol_mismatch",
+      "message": {
+        "type": "hello",
+        "v": 2,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "versão 2 com campo novo",
+      "code": "protocol_mismatch",
+      "message": {
+        "type": "hello",
+        "v": 2,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0",
+        "novidade": true
+      }
+    },
+    {
+      "name": "sem versão",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "versão em texto",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": "1",
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "campo extra",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0",
+        "extra": 1
+      }
+    },
+    {
+      "name": "código em número",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": 12345678,
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "código vazio",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "",
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "código com 33 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "extensionVersion": "0.2.0"
+      }
+    },
+    {
+      "name": "versão da extensão vazia",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": ""
+      }
+    },
+    {
+      "name": "retomada com campo extra",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0",
+        "resume": {
+          "sessionId": "a",
+          "resumeToken": "b",
+          "x": 1
+        }
+      }
+    },
+    {
+      "name": "retomada sem token",
+      "code": "invalid_message",
+      "message": {
+        "type": "hello",
+        "v": 1,
+        "pairingCode": "K7F2-9QXM",
+        "extensionVersion": "0.2.0",
+        "resume": {
+          "sessionId": "a"
+        }
+      }
+    }
+  ]
+}

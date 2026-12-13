@@ -1,7 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissões da janela principal: só os comandos listados abaixo.",
-  "windows": ["main"],
-  "permissions": ["allow-get-status"]
+  "description": "Permiss\u00f5es da janela principal: s\u00f3 os comandos listados abaixo.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-get-status",
+    "allow-get-pairing-code",
+    "allow-regenerate-pairing-code",
+    "core:event:default"
+  ]
 }

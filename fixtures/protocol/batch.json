@@ -1,0 +1,1899 @@
+{
+  "type": "batch",
+  "valid": [
+    {
+      "name": "amostra completa",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "amostra com métricas nulas",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 1000,
+            "heapUsedMB": null,
+            "heapTotalMB": null,
+            "nodes": null,
+            "layoutCount": null,
+            "recalcStyleCount": null,
+            "longTasks": {
+              "count": 0,
+              "totalMs": 0,
+              "maxMs": 0
+            },
+            "frames": {
+              "total": 0,
+              "dropped": 0,
+              "maxGapMs": 0
+            },
+            "ws": {
+              "messages": 0,
+              "opens": 0,
+              "closes": 0
+            },
+            "price": {
+              "updates": 0
+            },
+            "latency": {
+              "count": 0,
+              "p50": null,
+              "p95": null,
+              "max": null
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "amostra só com o tempo (campos ausentes valem nulo)",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "navegação",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "navigation",
+            "t": 15400.0,
+            "urlHost": "www.exemplo-broker.com.br",
+            "urlPath": "/cotacoes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "coleta de lixo",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "gc",
+            "t": 21000.0,
+            "forceGcIndex": 1,
+            "heapUsedMB": 61.3,
+            "nodes": 4300
+          }
+        ]
+      }
+    },
+    {
+      "name": "ação",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "action",
+            "t": 30500.0,
+            "label": "troca de ativo",
+            "durationMs": 312
+          }
+        ]
+      }
+    },
+    {
+      "name": "status de sessão expirada",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "status",
+            "t": 31000.0,
+            "value": "session_expired"
+          }
+        ]
+      }
+    },
+    {
+      "name": "eventos descartados",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "dropped",
+            "t": 40000.0,
+            "count": 5
+          }
+        ]
+      }
+    },
+    {
+      "name": "lote misto",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          },
+          {
+            "type": "navigation",
+            "t": 15400.0,
+            "urlHost": "www.exemplo-broker.com.br",
+            "urlPath": "/cotacoes"
+          },
+          {
+            "type": "action",
+            "t": 30500.0,
+            "label": "troca de ativo",
+            "durationMs": 312
+          }
+        ]
+      }
+    },
+    {
+      "name": "60 eventos",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "seq zero",
+      "message": {
+        "type": "batch",
+        "seq": 0,
+        "events": [
+          {
+            "type": "sample",
+            "t": 1000
+          }
+        ]
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "name": "sem eventos",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": []
+      }
+    },
+    {
+      "name": "61 eventos",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          },
+          {
+            "type": "sample",
+            "t": 1000
+          }
+        ]
+      }
+    },
+    {
+      "name": "tipo de evento desconhecido",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "clique",
+            "t": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "evento sem tipo",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "t": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra na amostra",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            },
+            "saldo": "R$ 1.000,00"
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra no lote",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ],
+        "extra": 1
+      }
+    },
+    {
+      "name": "v no lote",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ],
+        "v": 1
+      }
+    },
+    {
+      "name": "campo extra em longTasks",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96,
+              "cpf": 1
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em frames",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74,
+              "x": 1
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em ws",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0,
+              "x": 1
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em price",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4,
+              "x": 1
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em latency",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61,
+              "x": 1
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em watchers",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 1,
+                "rows": 1
+              },
+              "outro": {
+                "updates": 1,
+                "rows": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em watchers.list",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 1,
+                "rows": 1,
+                "x": 1
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra na navegação",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "navigation",
+            "t": 15400.0,
+            "urlHost": "www.exemplo-broker.com.br",
+            "urlPath": "/cotacoes",
+            "query": "x=1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra na coleta",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "gc",
+            "t": 21000.0,
+            "forceGcIndex": 1,
+            "heapUsedMB": 61.3,
+            "nodes": 4300,
+            "x": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra na ação",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "action",
+            "t": 30500.0,
+            "label": "troca de ativo",
+            "durationMs": 312,
+            "x": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra no status",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "status",
+            "t": 31000.0,
+            "value": "session_expired",
+            "x": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "campo extra em dropped",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "dropped",
+            "t": 40000.0,
+            "count": 5,
+            "x": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "status com outro valor",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "status",
+            "t": 31000.0,
+            "value": "saldo 123"
+          }
+        ]
+      }
+    },
+    {
+      "name": "índice de coleta 0",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "gc",
+            "t": 21000.0,
+            "forceGcIndex": 0,
+            "heapUsedMB": 61.3,
+            "nodes": 4300
+          }
+        ]
+      }
+    },
+    {
+      "name": "índice de coleta 4",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "gc",
+            "t": 21000.0,
+            "forceGcIndex": 4,
+            "heapUsedMB": 61.3,
+            "nodes": 4300
+          }
+        ]
+      }
+    },
+    {
+      "name": "ação com rótulo vazio",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "action",
+            "t": 30500.0,
+            "label": "",
+            "durationMs": 312
+          }
+        ]
+      }
+    },
+    {
+      "name": "ação com rótulo de 81 caracteres",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "action",
+            "t": 30500.0,
+            "label": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "durationMs": 312
+          }
+        ]
+      }
+    },
+    {
+      "name": "ação com HTML no rótulo",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "action",
+            "t": 30500.0,
+            "label": "<i>x</i>",
+            "durationMs": 312
+          }
+        ]
+      }
+    },
+    {
+      "name": "navegação com query",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "navigation",
+            "t": 15400.0,
+            "urlHost": "www.exemplo-broker.com.br",
+            "urlPath": "/c?x=1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "navegação com host inválido",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "navigation",
+            "t": 15400.0,
+            "urlHost": "a b",
+            "urlPath": "/cotacoes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "dropped com contagem zero",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "dropped",
+            "t": 40000.0,
+            "count": 0
+          }
+        ]
+      }
+    },
+    {
+      "name": "métrica negativa",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": -1,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "contagem negativa",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": -1,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "contagem fracionária",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 1.5,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "texto em campo numérico",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": "123.456.789-09",
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "tempo negativo",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 12,
+        "events": [
+          {
+            "type": "navigation",
+            "t": -1,
+            "urlHost": "www.exemplo-broker.com.br",
+            "urlPath": "/cotacoes"
+          }
+        ]
+      }
+    },
+    {
+      "name": "seq negativo",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": -1,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "seq fracionário",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": 1.5,
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "seq em texto",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "seq": "12",
+        "events": [
+          {
+            "type": "sample",
+            "t": 15230.5,
+            "heapUsedMB": 84.2,
+            "heapTotalMB": 120.0,
+            "nodes": 4310,
+            "layoutCount": 812,
+            "recalcStyleCount": 790,
+            "longTasks": {
+              "count": 2,
+              "totalMs": 140,
+              "maxMs": 96
+            },
+            "frames": {
+              "total": 58,
+              "dropped": 3,
+              "maxGapMs": 74
+            },
+            "ws": {
+              "messages": 42,
+              "opens": 1,
+              "closes": 0
+            },
+            "price": {
+              "updates": 4
+            },
+            "latency": {
+              "count": 4,
+              "p50": 38,
+              "p95": 61,
+              "max": 61
+            },
+            "watchers": {
+              "list": {
+                "updates": 6,
+                "rows": 120
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "sem seq",
+      "code": "invalid_message",
+      "message": {
+        "type": "batch",
+        "events": [
+          {
+            "type": "sample",
+            "t": 1000
+          }
+        ]
+      }
+    }
+  ]
+}
