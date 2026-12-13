@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Sondagem — monitor",
+  "version": "0.2.0",
+  "minimum_chrome_version": "120",
+  "description": "Envia medições de uma aba ao aplicativo Sondagem. Só observa; não age na página.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvBAcZTT0ORiAox4YManna23yJAW+Cf1nJPRtPUbk0Wig+uhSH/RD+EndoN/UU6H4jU/cYd/ogrNT0PLxJCw3lhZUjyPHI6gIqLy8bcXCb92Hkny+H+aFUMiyY67z32lPD8hOEdGB2Hv42QxCoH64DylrDLsUR4WFLZH4XDwLEMjgtnkdVAeqdjpF0BI6uq+yE0JsUuCgzO9EKahgs5dVzBR+QBV9EE+FrGXHDBcGbINlF+KkaL2TqbEUyg38FIYzEPpHqAcSysNiEC3NmWqb0ObzRFUEVdNAFe/4r0cr0XUdBpVljYZNk+V0rLwVKKiV3i2RYtkdm8HaWe9NgO78jwIDAQAB",
+  "permissions": [
+    "debugger",
+    "storage",
+    "alarms",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

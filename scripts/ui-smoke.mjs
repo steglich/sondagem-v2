@@ -107,7 +107,7 @@ async function main() {
   const warnings = await tid('compare-warning').count();
   if (warnings !== 0) return fail(`a comparação mostrou ${warnings} aviso(s), esperava nenhum.`);
 
-  // Home broker (pré-condição extra: `npm run sim -w backend` rodando).
+  // Home broker (pré-condição extra: `npm run sim -w extension` rodando).
   await tid('url').fill('http://localhost:4300/');
   await tid('scenario-load').uncheck();
   await tid('scenario-broker-streaming').check();

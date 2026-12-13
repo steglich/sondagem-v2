@@ -103,7 +103,7 @@ A interface fala com a API pelo endereço `API_URL` em `frontend/src/app/api.ser
 
 ### Teste de fumaça da interface
 
-Com `npm run dev` e o simulador (`npm run sim -w backend`) rodando em outros terminais:
+Com `npm run dev` e o simulador (`npm run sim -w extension`) rodando em outros terminais:
 
 ```bash
 node scripts/ui-smoke.mjs
@@ -318,7 +318,7 @@ Com algum cenário de home broker, o navegador dos testes **bloqueia toda requis
 Para testar fora do horário de pregão ou sem um home broker real:
 
 ```bash
-npm run sim -w backend
+npm run sim -w extension
 ```
 
 Sobe em `http://localhost:4300` uma página fictícia com preço (`#preco`), livro (`#book`) e negócios (`#negocios`), alimentada por WebSocket em `/feed` (10 mensagens por segundo) e um canal `/chat`. Opções na URL: `?travar=1` (trava 80 ms a cada 2 s), `?atraso=50` (atrasa a atualização da tela em 50 ms), `?vazar=1` (retém memória a cada mensagem) e `?semLimite=1` (a lista de negócios cresce sem parar). `/privado` exige o login simulado em `/entrar`.

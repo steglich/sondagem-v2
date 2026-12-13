@@ -1,0 +1,16 @@
+{
+  "name": "extension",
+  "version": "0.2.0",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.js",
+    "check": "node scripts/check.js",
+    "test": "node --test --test-concurrency=1",
+    "sim": "node sim/server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

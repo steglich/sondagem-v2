@@ -3,7 +3,7 @@
   "private": true,
   "license": "AGPL-3.0-only",
   "packageManager": "npm@11.13.0",
-  "workspaces": ["backend", "frontend"],
+  "workspaces": ["backend", "frontend", "extension"],
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
@@ -11,7 +11,8 @@
     "test": "turbo run test && npm run test:rust",
     "test:rust": "cargo test --manifest-path src-tauri/Cargo.toml",
     "tauri": "tauri",
-    "app": "tauri dev"
+    "app": "tauri dev",
+    "build:extension": "npm run build -w extension"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.1",

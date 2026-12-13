@@ -23,8 +23,9 @@ pub const PORTA_PADRAO: u16 = 47823;
 pub const PRAZO_HELLO: Duration = Duration::from_secs(10);
 pub const ATRASO_ERRO: Duration = Duration::from_secs(1);
 
-/// ID da extensão. TODO(4.1): trocar pelo ID derivado da chave fixa do manifest.
-pub const EXTENSION_ID: &str = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+/// ID da extensão, derivado da chave fixa de `extension/manifest.json` (conferido por um
+/// teste da extensão: `extension/tests/identidade.test.js`).
+pub const EXTENSION_ID: &str = "nndpnaifflgjcbdkehbdbnacbedehepc";
 
 pub fn origem_da_extensao(id: &str) -> String {
     format!("chrome-extension://{id}")

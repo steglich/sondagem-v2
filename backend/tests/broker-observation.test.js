@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { startSim } from '../sim/server.js';
+import { startSim } from '../../extension/sim/server.js';
 
 process.env.SONDAGEM_LOGIN_HEADLESS = 'true';
 process.env.SONDAGEM_DATA_DIR = mkdtempSync(join(tmpdir(), 'sondagem-'));

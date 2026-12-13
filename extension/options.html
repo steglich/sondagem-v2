@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Sondagem — opções</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; max-width: 760px; margin: 1.5rem auto; padding: 0 1rem; color: #1b1b1b; }
+    h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 1.5rem; }
+    label { display: block; margin: 0.6rem 0 0.2rem; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 0.35rem; font: inherit; }
+    .dica { color: #555; font-size: 12px; margin: 0.15rem 0 0; }
+    .erro { color: #b00020; font-size: 12px; margin: 0.15rem 0 0; min-height: 1em; }
+    fieldset { margin: 1rem 0; border: 1px solid #ccc; border-radius: 6px; }
+    button { padding: 0.45rem 0.9rem; font: inherit; cursor: pointer; }
+    #resultado { margin-left: 0.75rem; }
+    #resultado.ok { color: #1b6e2d; } #resultado.falha { color: #b00020; }
+  </style>
+</head>
+<body>
+  <h1>Sondagem — opções da extensão</h1>
+  <form id="form" novalidate>
+    <h2>Aplicativo</h2>
+    <label for="codigo">Código de pareamento</label>
+    <input id="codigo" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX">
+    <p class="dica">Aparece na tela Pareamento do aplicativo Sondagem.</p>
+    <p class="erro" data-erro="codigo"></p>
+
+    <label for="porta">Porta do aplicativo</label>
+    <input id="porta" inputmode="numeric">
+    <p class="erro" data-erro="porta"></p>
+
+    <h2>Coleta</h2>
+    <label for="intervaloAmostraMs">Intervalo entre amostras (ms)</label>
+    <input id="intervaloAmostraMs" inputmode="numeric">
+    <p class="erro" data-erro="intervaloAmostraMs"></p>
+
+    <label for="intervaloEnvioMs">Intervalo entre envios (ms)</label>
+    <input id="intervaloEnvioMs" inputmode="numeric">
+    <p class="erro" data-erro="intervaloEnvioMs"></p>
+
+    <h2>Domínios monitorados</h2>
+    <p class="dica">Só o nome do host, por exemplo <code>exemplo.com.br</code>. Subdomínios (como <code>www.exemplo.com.br</code>) valem junto.</p>
+    <div id="dominios"></div>
+    <button type="button" id="adicionar">Adicionar domínio</button>
+
+    <p style="margin-top:1.5rem">
+      <button type="submit" id="salvar">Salvar</button>
+      <span id="resultado" role="status"></span>
+    </p>
+  </form>
+  <script type="module" src="options.js"></script>
+</body>
+</html>

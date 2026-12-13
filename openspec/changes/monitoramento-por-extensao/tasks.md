@@ -43,13 +43,13 @@
 
 ## 4. Extensão: conectar, enviar, desconectar (3 dias)
 
-- [ ] 4.1 Criar o workspace `extension/` com manifest (design D2), chave fixa, ícones, `npm run build:extension` e o verificador de termos proibidos (design D14). Verificação: `npm run check` passa e falha ao incluir `Page.navigate` ou `<all_urls>` de propósito; o ID usado em `server.rs` é derivado da mesma chave.
-- [ ] 4.2 Mover `backend/sim/` para `extension/sim/` e ajustar os testes do backend. Verificação: `npm test` passa e `npm run sim -w extension` sobe o simulador na porta 4300.
-- [ ] 4.3 Implementar `lib/connection.js`: `hello`, `session.start`, lote em trânsito único, `ack`, reenvio em 10 s e `session.stop`. Verificação: `node --test` com WebSocket falso cobre o fluxo, o reenvio e cada erro; as mensagens geradas conferem com `fixtures/protocol/`.
-- [ ] 4.4 Implementar `lib/metrics.js` e `background.js`: máquina de estados, `attach` e `detach`, amostra por segundo com as métricas do CDP, lote a cada 5 s ou 60 eventos, e desfazer tudo quando o início falha. Verificação: testes com `chrome` falso cobrem início, parada, aba fechada, cancelamento na barra (sem reanexar) e falha de `attach`.
-- [ ] 4.5 Implementar a página de opções com validação e a regra de subdomínio. Verificação: testes cobrem domínio com protocolo, subdomínio e domínio parecido (`exemplo.com.br.outro.com`) recusado.
-- [ ] 4.6 Implementar o popup com os estados e textos da spec `extension-monitoring`. Verificação: teste da função que mapeia estado para botões e texto cobre todos os estados.
-- [ ] 4.7 **[Chrome]** Criar `extension/TESTES.md` com o roteiro do documento-base, seção 16.3, ajustado a este design, e executar os itens já possíveis no simulador. Verificação: resultado registrado no arquivo.
+- [x] 4.1 Criar o workspace `extension/` com manifest (design D2), chave fixa, ícones, `npm run build:extension` e o verificador de termos proibidos (design D14). Verificação: `npm run check` passa e falha ao incluir `Page.navigate` ou `<all_urls>` de propósito; o ID usado em `server.rs` é derivado da mesma chave.
+- [x] 4.2 Mover `backend/sim/` para `extension/sim/` e ajustar os testes do backend. Verificação: `npm test` passa e `npm run sim -w extension` sobe o simulador na porta 4300.
+- [x] 4.3 Implementar `lib/connection.js`: `hello`, `session.start`, lote em trânsito único, `ack`, reenvio em 10 s e `session.stop`. Verificação: `node --test` com WebSocket falso cobre o fluxo, o reenvio e cada erro; as mensagens geradas conferem com `fixtures/protocol/`.
+- [x] 4.4 Implementar `lib/metrics.js` e `background.js`: máquina de estados, `attach` e `detach`, amostra por segundo com as métricas do CDP, lote a cada 5 s ou 60 eventos, e desfazer tudo quando o início falha. Verificação: testes com `chrome` falso cobrem início, parada, aba fechada, cancelamento na barra (sem reanexar) e falha de `attach`.
+- [x] 4.5 Implementar a página de opções com validação e a regra de subdomínio. Verificação: testes cobrem domínio com protocolo, subdomínio e domínio parecido (`exemplo.com.br.outro.com`) recusado.
+- [x] 4.6 Implementar o popup com os estados e textos da spec `extension-monitoring`. Verificação: teste da função que mapeia estado para botões e texto cobre todos os estados.
+- [x] 4.7 **[Chrome]** Criar `extension/TESTES.md` com o roteiro do documento-base, seção 16.3, ajustado a este design, e executar os itens já possíveis no simulador. Verificação: resultado registrado no arquivo.
 
 **Aceite:** 2 minutos no Chrome geram 120 amostras (tolerância de 5%), e "Parar" fecha a conexão e remove a barra de depuração.
 
