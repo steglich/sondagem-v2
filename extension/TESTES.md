@@ -60,3 +60,32 @@ Defeito encontrado e corrigido nesta rodada: o `background.js` passava `setTimeo
 | 11 | Passou | Sessão `83c6f280`: `endReason` `pairing_regenerated`, 4 amostras no relatório |
 
 Itens 12 a 17 pertencem às etapas 5, 6 e 9.
+
+### Etapa 5: medição no simulador (13/12/2026, Chrome 158)
+
+Simulador com `?travar=1` (laço ocupado de 80 ms a cada 2 s, cerca de 30 tarefas longas por minuto) e `?medir=1`, em que a própria página mede quadros e tarefas longas por 60 s, sem depender da extensão. Opções do domínio `127.0.0.1`: preço `#preco`, filtro de WebSocket `/feed`, lista `#book`, linhas `tr`.
+
+**Com e sem coleta ativa (60 s cada, aba visível):**
+
+| Medida (vista pela página) | Sem coleta | Com coleta |
+| --- | --- | --- |
+| Quadros | 3510 | 3511 |
+| Quadros perdidos (> 33 ms) | 33 (0,94%) | 32 (0,91%) |
+| Maior intervalo entre quadros | 83 ms | 67 ms |
+| Tarefas longas | 29 (2320 ms) | 29 (2320 ms) |
+
+Sem diferença mensurável: a extensão coletando (uma leitura de métricas e uma de janela por segundo) não alterou os quadros nem as tarefas longas da página. Uma primeira tentativa "com coleta" foi descartada: a sessão parou aos 30 s e a página mediu os outros 30 s sem coleta.
+
+**Amostras da sessão com coleta** (66 amostras em 66,7 s, razão 0,990, `endReason` `user`):
+- `longTasks`, `frames`, `ws`, `price`, `latency` e `watchers` preenchidos em 66 de 66 amostras.
+- 32 tarefas longas em 66,7 s (esperado: 1 a cada 2 s), cada uma em **uma única** janela (no máximo 1 por janela; 32 janelas com tarefa): o travamento isolado aparece só na leitura que o cobre.
+- 665 mensagens de WebSocket, 686 atualizações de preço, 665 latências (mediana abaixo de 1 ms no simulador), lista com 10 linhas.
+- 1 evento `navigation` (o F5 do usuário), com `t` crescente depois dele.
+
+**Privacidade:** busca por `123.456.789-09` (CPF do feed do simulador) e `SALDO-SECRETO-918273` (texto do `index.html`) em toda a pasta de dados do aplicativo: nenhuma ocorrência.
+
+| # | Resultado | Evidência |
+| --- | --- | --- |
+| 12 | Passou em parte | F5 gerou `navigation`, e `ws`, `price` e `latency` ficaram preenchidos depois dele. O desaparecimento visual do aviso de recarga não foi relatado pelo usuário; está coberto por testes do controlador |
+
+**Pendente (aceite da etapa 5):** amostras completas no home broker real, com conta de teste. Fica junto da tarefa 0.4.

@@ -3,7 +3,16 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
+// O que o build copia de fora do workspace. A fonte única do script da página fica no backend até
+// a etapa 10, quando passa para `extension/src/`; ninguém edita a cópia.
+export const COPIAS = [{ de: '../backend/instrumentation/page-script.js', para: 'lib/page-script.js' }];
+
 const RAIZES = ['manifest.json', 'background.js', 'popup.html', 'popup.js', 'options.html', 'options.js', 'lib', 'icons'];
+
+/** Cópias do build que existem a partir de `raiz`: `{ origem, destino }` (destino relativo à pasta da extensão). */
+export function copiasDoBuild(raiz) {
+  return COPIAS.map((c) => ({ origem: join(raiz, c.de), destino: c.para })).filter((c) => existsSync(c.origem));
+}
 
 export function arquivosDaExtensao(raiz) {
   const achados = [];

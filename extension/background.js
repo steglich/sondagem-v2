@@ -2,6 +2,8 @@
 // no nível superior, de forma síncrona, para não perder o evento que acordou o worker.
 import { timersDoNavegador } from './lib/ambiente.js';
 import { criarControlador } from './lib/controlador.js';
+// Cópia gerada pelo build a partir da fonte única do script da página (não existe em `extension/`).
+import { pageInstrumentation } from './lib/page-script.js';
 import { PADRAO, validarOpcoes } from './lib/opcoes.js';
 
 async function lerOpcoes() {
@@ -16,6 +18,7 @@ const controlador = criarControlador({
   timers: timersDoNavegador(),
   lerOpcoes,
   versao: chrome.runtime.getManifest().version,
+  pageInstrumentation,
 });
 
 controlador.registrarListeners();

@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { arquivosDaExtensao } from './arquivos.js';
+import { arquivosDaExtensao, copiasDoBuild } from './arquivos.js';
 
 // A extensão só observa: nada de enviar entrada, navegar, interceptar rede ou ler cookies.
 export const TERMOS_PROIBIDOS = [
@@ -20,8 +20,12 @@ export const TERMOS_PROIBIDOS = [
 
 export function verificar(pasta) {
   const erros = [];
-  for (const arquivo of arquivosDaExtensao(pasta)) {
-    const caminho = join(pasta, arquivo);
+  // Confere exatamente o que o build copia: os arquivos da extensão e as cópias de fora dela.
+  const alvos = [
+    ...arquivosDaExtensao(pasta).map((arquivo) => ({ arquivo, caminho: join(pasta, arquivo) })),
+    ...copiasDoBuild(pasta).map((c) => ({ arquivo: c.destino, caminho: c.origem })),
+  ];
+  for (const { arquivo, caminho } of alvos) {
     if (/\.(png|ico)$/.test(arquivo)) continue;
     const texto = readFileSync(caminho, 'utf8');
     for (const { nome, regex } of TERMOS_PROIBIDOS) {

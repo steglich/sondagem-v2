@@ -55,11 +55,11 @@
 
 ## 5. Instrumentação da página (2 dias)
 
-- [ ] 5.1 Criar o teste de `page-script.js` com `window` falso, primeiro para o comportamento atual. Verificação: `npm test` passa antes de qualquer mudança no script.
-- [ ] 5.2 Fazer as mudanças de design D3. Verificação: testes cobrem mais de 20.000 mensagens, travamento isolado numa só janela, aba oculta, `startFrames` repetido e reinício com outra configuração; os testes atuais do backend continuam passando.
-- [ ] 5.3 Injetar o script no início e em novos documentos (design D1), incluir os campos na amostra e chamar `stop()` ao encerrar. Verificação: teste com `chrome` falso confere o script injetado com a configuração e descarta texto vindo de `takeWindow()`.
-- [ ] 5.4 Emitir `navigation` e `status`, encerrar com `left_domain` e mostrar o aviso de recarga. Verificação: testes cobrem query e fragmento removidos, saída do domínio sem envio do novo endereço e redirecionamento para o trecho de login.
-- [ ] 5.5 **[Chrome]** Medir no simulador, com tarefas longas provocadas, com e sem coleta ativa. Verificação: diferença registrada em `extension/TESTES.md`, e amostras com `longTasks`, `frames`, `ws`, `price` e `latency` preenchidos.
+- [x] 5.1 Criar o teste de `page-script.js` com `window` falso, primeiro para o comportamento atual. Verificação: `npm test` passa antes de qualquer mudança no script.
+- [x] 5.2 Fazer as mudanças de design D3. Verificação: testes cobrem mais de 20.000 mensagens, travamento isolado numa só janela, aba oculta, `startFrames` repetido e reinício com outra configuração; os testes atuais do backend continuam passando.
+- [x] 5.3 Injetar o script no início e em novos documentos (design D1), incluir os campos na amostra e chamar `stop()` ao encerrar. Verificação: teste com `chrome` falso confere o script injetado com a configuração e descarta texto vindo de `takeWindow()`.
+- [x] 5.4 Emitir `navigation` e `status`, encerrar com `left_domain` e mostrar o aviso de recarga. Verificação: testes cobrem query e fragmento removidos, saída do domínio sem envio do novo endereço e redirecionamento para o trecho de login.
+- [x] 5.5 **[Chrome]** Medir no simulador, com tarefas longas provocadas, com e sem coleta ativa. Verificação: diferença registrada em `extension/TESTES.md`, e amostras com `longTasks`, `frames`, `ws`, `price` e `latency` preenchidos.
 
 **Aceite:** amostras completas no simulador e no home broker real, e nenhum texto da página no disco (saldo e CPF do simulador).
 

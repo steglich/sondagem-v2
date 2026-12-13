@@ -45,6 +45,16 @@ export async function startSim({ port = 0, tickMs = 100 } = {}) {
       res.writeHead(200, { 'content-type': 'application/json' });
       return res.end(JSON.stringify({ ok: true }));
     }
+    if (method === 'POST' && path === '/api/medida') {
+      let corpo = '';
+      req.on('data', (c) => { corpo += c; });
+      req.on('end', () => {
+        console.log(`MEDIDA ${corpo}`);
+        res.writeHead(204);
+        res.end();
+      });
+      return;
+    }
     if (method === 'GET' && path === '/privado') {
       if ((req.headers.cookie || '').split(/;\s*/).includes('sess=1')) return sendFile(res, 'index.html', 'text/html');
       res.writeHead(302, { location: '/entrar' });

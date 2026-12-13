@@ -1,5 +1,7 @@
 // Dublês: WebSocket falso com um "aplicativo" programável, temporizadores falsos e `chrome` falso.
 
+import { LEITURA_DA_JANELA, PARAR_A_PAGINA } from '../lib/pagina.js';
+
 export class RelogioFalso {
   constructor() {
     this.agoraMs = 1_000_000;
@@ -141,7 +143,17 @@ export class AppFalso {
   }
 }
 
-/** `chrome` falso, com o que a extensão usa. */
+export const JANELA_PADRAO = {
+  nowMs: 1,
+  ws: { messages: 3, firstMessageMs: 1, opens: 1, closes: 0 },
+  price: { updates: 2, firstUpdateMs: 1 },
+  latency: { count: 1, p50: 30, p95: 30, max: 30 },
+  longTasks: { count: 1, totalMs: 60, maxMs: 60 },
+  frames: { total: 59, dropped: 1, maxGapMs: 40 },
+  watchers: {},
+};
+
+/** `chrome` falso, com o que a extensão usa. Registra os parâmetros de cada comando. */
 export function chromeFalso({ metricas, falhaAttach, falhaEnable } = {}) {
   const ouvintes = { onRemoved: [], onDetach: [], onEvent: [], onMessage: [] };
   const chamadas = [];
@@ -160,6 +172,12 @@ export function chromeFalso({ metricas, falhaAttach, falhaEnable } = {}) {
     falhaEnable,
     metricas: baseMetricas,
     falhaMetricas: false,
+    janela: JANELA_PADRAO, // o que `takeWindow()` devolve; `null` simula página sem a instrumentação
+    exceptionNaLeitura: false,
+    leituraLenta: null, // promessa que atrasa a leitura da janela
+    readyState: 'complete',
+    scripts: [], // fontes registradas para os próximos documentos
+    instalacoes: [], // expressões executadas no documento atual
     debugger: {
       attach: async ({ tabId }, versao) => {
         chamadas.push(['attach', tabId, versao]);
@@ -170,14 +188,34 @@ export function chromeFalso({ metricas, falhaAttach, falhaEnable } = {}) {
         chamadas.push(['detach', tabId]);
         anexados.delete(tabId);
       },
-      sendCommand: async ({ tabId }, metodo) => {
-        chamadas.push(['cmd', tabId, metodo]);
-        if (metodo === 'Performance.enable' && chrome.falhaEnable) throw new Error(chrome.falhaEnable);
-        if (metodo === 'Performance.getMetrics') {
-          if (chrome.falhaMetricas) throw new Error('Cannot access a chrome:// URL');
-          return { metrics: chrome.metricas };
+      sendCommand: async ({ tabId }, metodo, params) => {
+        chamadas.push(['cmd', tabId, metodo, params]);
+        switch (metodo) {
+          case 'Performance.enable':
+            if (chrome.falhaEnable) throw new Error(chrome.falhaEnable);
+            return {};
+          case 'Performance.getMetrics':
+            if (chrome.falhaMetricas) throw new Error('Cannot access a chrome:// URL');
+            return { metrics: chrome.metricas };
+          case 'Page.getFrameTree':
+            return { frameTree: { frame: { id: 'F1' } } };
+          case 'Page.addScriptToEvaluateOnNewDocument':
+            chrome.scripts.push(params.source);
+            return { identifier: `script-${chrome.scripts.length}` };
+          case 'Runtime.evaluate': {
+            const e = params.expression;
+            if (e === LEITURA_DA_JANELA) {
+              if (chrome.leituraLenta) await chrome.leituraLenta;
+              if (chrome.exceptionNaLeitura) return { exceptionDetails: { text: 'Execution context was destroyed' } };
+              return { result: { value: chrome.janela === null ? null : JSON.stringify(chrome.janela) } };
+            }
+            if (e === PARAR_A_PAGINA) return { result: {} };
+            chrome.instalacoes.push(e);
+            return { result: { value: e.endsWith('document.readyState') ? chrome.readyState : undefined } };
+          }
+          default:
+            return {};
         }
-        return {};
       },
       onDetach: { addListener: (f) => ouvintes.onDetach.push(f) },
       onEvent: { addListener: (f) => ouvintes.onEvent.push(f) },
@@ -191,6 +229,7 @@ export function chromeFalso({ metricas, falhaAttach, falhaEnable } = {}) {
         anexados.delete(tabId);
         ouvintes.onDetach.forEach((f) => f({ tabId }, motivo));
       },
+      evento: (tabId, metodo, params) => ouvintes.onEvent.forEach((f) => f({ tabId }, metodo, params)),
       mensagem: (msg) =>
         new Promise((resolve) => {
           const resposta = (r) => resolve(r);

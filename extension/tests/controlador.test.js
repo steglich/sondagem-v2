@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { criarControlador, MENSAGENS } from '../lib/controlador.js';
 import { PADRAO } from '../lib/opcoes.js';
-import { AppFalso, RelogioFalso, chromeFalso, esvaziar } from './helpers.js';
+import { pageInstrumentation } from '../../backend/instrumentation/page-script.js';
+import { AppFalso, JANELA_PADRAO, RelogioFalso, chromeFalso, esvaziar } from './helpers.js';
 
 const OPCOES = {
   ...PADRAO,
@@ -20,6 +21,7 @@ function ambiente({ opcoes = OPCOES, app = new AppFalso(), chrome = chromeFalso(
     timers: relogio.timers,
     lerOpcoes: async () => opcoes,
     versao: '0.2.0',
+    pageInstrumentation,
   });
   ctl.registrarListeners();
   return { ctl, app, chrome, relogio };
@@ -45,7 +47,7 @@ test('início: conecta, abre a sessão, anexa o depurador e começa a coletar', 
   assert.equal(inicio.config.priceSelector, '#preco');
   assert.equal(inicio.config.wsUrlFilter, null);
   assert.equal(inicio.config.sampleIntervalMs, 1000);
-  assert.deepEqual(env.chrome.chamadas.slice(0, 2), [['attach', 7, '1.3'], ['cmd', 7, 'Performance.enable']]);
+  assert.deepEqual(env.chrome.chamadas.slice(0, 3).map((c) => c.slice(0, 3)), [['attach', 7, '1.3'], ['cmd', 7, 'Performance.enable'], ['cmd', 7, 'Page.enable']]);
   assert.equal(env.relogio.ativos, 2);
   assert.equal(env.app.sockets[0].url, 'ws://127.0.0.1:47823/monitor');
 });
@@ -60,6 +62,7 @@ test('2 minutos de coleta geram 120 amostras', async () => {
   assert.deepEqual(amostras.slice(0, 3).map((a) => a.t), [1000, 2000, 3000]);
   assert.equal(amostras[0].heapUsedMB, 50);
   assert.equal(amostras[0].nodes, 1000);
+  assert.deepEqual(amostras[0].ws, { messages: 3, opens: 1, closes: 0 });
   const seqs = env.app.lotes().map((l) => l.seq);
   assert.deepEqual(seqs, [...seqs].sort((a, b) => a - b));
   assertLimpo(env);

@@ -1,4 +1,5 @@
-// Página do simulador. Opções na URL: ?semLimite=1, ?travar=1, ?vazar=1, ?atraso=N (ms),
+// Página do simulador. Opções na URL: ?medir=1&rotulo=NOME (a página mede a si mesma por 60 s e envia o
+// resumo a /api/medida; serve para comparar com e sem a extensão), ?semLimite=1, ?travar=1, ?vazar=1, ?atraso=N (ms),
 // ?vazarTroca=1 (retém ~1 MB por troca de ativo), ?semReconexao=1 (não reconecta o feed).
 (() => {
   const params = new URLSearchParams(location.search);
@@ -15,6 +16,35 @@
   fetch('/api/cotacoes').catch(() => {});
   fetch('/api/ordem', { method: 'POST' }).catch(() => {});
   fetch('/api/consulta', { method: 'POST' }).catch(() => {});
+
+  // Auto-medição: quadros e tarefas longas vistos pela própria página, independentes da extensão.
+  if (params.get('medir') === '1') {
+    const m = { rotulo: params.get('rotulo') || 'sem-rotulo', quadros: 0, perdidos: 0, maiorIntervaloMs: 0, tarefasLongas: 0, tarefasLongasMs: 0 };
+    let ultimo = null;
+    const inicio = performance.now();
+    try {
+      new PerformanceObserver((l) => { for (const e of l.getEntries()) { m.tarefasLongas += 1; m.tarefasLongasMs += e.duration; } })
+        .observe({ type: 'longtask', buffered: true });
+    } catch {}
+    const quadro = (t) => {
+      if (ultimo !== null) {
+        const gap = t - ultimo;
+        m.quadros += 1;
+        if (gap > 33) m.perdidos += 1;
+        if (gap > m.maiorIntervaloMs) m.maiorIntervaloMs = gap;
+      }
+      ultimo = t;
+      if (t - inicio < 60000) requestAnimationFrame(quadro);
+      else {
+        m.duracaoS = Math.round((t - inicio) / 1000);
+        m.tarefasLongasMs = Math.round(m.tarefasLongasMs);
+        m.maiorIntervaloMs = Math.round(m.maiorIntervaloMs);
+        fetch('/api/medida', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(m) }).catch(() => {});
+        document.title = `medido: ${m.rotulo}`;
+      }
+    };
+    requestAnimationFrame(quadro);
+  }
 
   if (params.get('travar') === '1') {
     setInterval(() => {
